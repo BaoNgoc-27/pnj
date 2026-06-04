@@ -34,7 +34,7 @@ export default function DashboardPage() {
   });
   
   const [topProducts, setTopProducts] = useState<TopSellingResponse[]>([]);
-  const [lowStockProducts, setLowStockProducts] = useState<Product[]>([]);
+  const [lowStockProducts, setLowStockProducts] = useState<any[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [revenueData, setRevenueData] = useState<RevenueRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,11 +71,10 @@ export default function DashboardPage() {
           setTopProducts(topRes.data);
         }
 
-        // 3. Fetch Products & Filter Low Stock
-        const productsRes = await apiFetch("/products/list");
-        if (productsRes && productsRes.data) {
-          const rawProducts: Product[] = productsRes.data;
-          setLowStockProducts(rawProducts.filter((p) => (p.totalStock ?? 0) <= 5));
+        // 3. Fetch Low Stock Inventories
+        const lowStockRes = await apiFetch(`/inventories/low-stock${queryParams}`);
+        if (lowStockRes && lowStockRes.data) {
+          setLowStockProducts(lowStockRes.data);
         }
 
         // 4. Fetch Branches
@@ -228,21 +227,21 @@ export default function DashboardPage() {
           <section className="mt-6 grid gap-6 lg:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-semibold text-slate-700">Cảnh báo tồn kho</p>
-              <p className="text-xs text-slate-500">Mặt hàng còn lại ít hơn hoặc bằng 5 sản phẩm</p>
+              <p className="text-xs text-slate-500">Mặt hàng dưới ngưỡng an toàn theo từng chi nhánh</p>
               <div className="mt-4 space-y-3">
                 {lowStockProducts.length === 0 ? (
                   <p className="text-sm text-emerald-600 font-semibold bg-emerald-50 p-3 rounded-xl">
                     ✓ Tất cả sản phẩm đều đủ lượng tồn kho an toàn!
                   </p>
                 ) : (
-                  lowStockProducts.slice(0, 5).map((product) => (
-                    <div key={product.id} className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  lowStockProducts.slice(0, 5).map((inv, idx) => (
+                    <div key={inv.id || idx} className="flex items-center justify-between border-b border-slate-100 pb-2">
                       <div>
-                        <span className="text-sm font-semibold text-slate-700">{product.productName}</span>
-                        <p className="text-xs text-slate-400">{product.productCode} · {product.categoryName}</p>
+                        <span className="text-sm font-semibold text-slate-700">{inv.productName}</span>
+                        <p className="text-xs text-slate-400">{inv.productCode} · {inv.branchName}</p>
                       </div>
                       <span className="rounded-xl bg-rose-50 px-3 py-1 text-xs font-bold text-rose-600">
-                        Chỉ còn {product.totalStock ?? 0} chiếc
+                        Chỉ còn {inv.quantity ?? 0} chiếc
                       </span>
                     </div>
                   ))

@@ -23,19 +23,19 @@ public class CategoryService {
 
     /** Lấy toàn bộ hạng mục (phẳng) */
     public List<CategoryResponse> getAll() {
-        return categoryRepository.findAll().stream().map(this::toResponse).toList();
+        return categoryRepository.findByActiveTrue().stream().map(this::toResponse).toList();
     }
 
     /** Lấy chỉ các hạng mục gốc (cha), kèm danh sách con */
     public List<CategoryResponse> getRootCategories() {
-        return categoryRepository.findByParentIsNull()
+        return categoryRepository.findByParentIsNullAndActiveTrue()
                 .stream().map(this::toResponse).toList();
     }
 
     /** Lấy danh sách hạng mục con của một hạng mục cha */
     public List<CategoryResponse> getChildren(String parentId) {
         findOrThrow(parentId); // validate cha tồn tại
-        return categoryRepository.findByParentId(parentId)
+        return categoryRepository.findByParentIdAndActiveTrue(parentId)
                 .stream().map(this::toResponse).toList();
     }
 
@@ -59,8 +59,12 @@ public class CategoryService {
             }
         }
 
+        String code = (req.getCategoryCode() == null || req.getCategoryCode().trim().isEmpty())
+                ? generateCategoryCode()
+                : req.getCategoryCode();
+
         Category category = Category.builder()
-                .categoryCode(req.getCategoryCode())
+                .categoryCode(code)
                 .categoryName(req.getCategoryName())
                 .description(req.getDescription())
                 .active(req.getActive() != null ? req.getActive() : true)
@@ -104,13 +108,32 @@ public class CategoryService {
     public void delete(String id) {
         Category category = findOrThrow(id);
         if (!category.getChildren().isEmpty()) {
-            throw new BusinessException(
-                    "Không thể xóa hạng mục cha khi còn " + category.getChildren().size() + " hạng mục con. Xóa hạng mục con trước.");
+            boolean hasActiveChildren = category.getChildren().stream().anyMatch(c -> c.getActive() != null && c.getActive());
+            if (hasActiveChildren) {
+                throw new BusinessException(
+                        "Không thể xóa hạng mục cha khi còn hạng mục con đang hoạt động. Xóa hạng mục con trước.");
+            }
         }
-        categoryRepository.deleteById(id);
+        category.setActive(false);
+        categoryRepository.save(category);
     }
 
     // ---- helpers ----
+    public String generateCategoryCode() {
+        return categoryRepository.findTopByOrderByCategoryCodeDesc()
+                .map(Category::getCategoryCode)
+                .filter(c -> c.startsWith("CAT"))
+                .map(c -> {
+                    try {
+                        int num = Integer.parseInt(c.substring(3));
+                        return String.format("CAT%03d", num + 1);
+                    } catch (Exception e) {
+                        return "CAT001";
+                    }
+                })
+                .orElse("CAT001");
+    }
+
     public Category findOrThrow(String id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", id));

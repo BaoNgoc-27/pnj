@@ -44,7 +44,7 @@ CREATE TABLE `branches` (
 
 LOCK TABLES `branches` WRITE;
 /*!40000 ALTER TABLE `branches` DISABLE KEYS */;
-INSERT INTO `branches` VALUES ('15b15c0b-539d-11f1-a4e1-00155d804b52',_binary '','170 Phan Đăng Lưu','PNJ-HQ','PNJ Trụ sở chính','2026-05-19 23:09:16.000000','02839951703','2026-05-27 23:42:51.880498',10.8008565,106.682098),('15b161b8-539d-11f1-a4e1-00155d804b52',_binary '','338 Phan Đình Phùng','PNJ-SG','Cửa Hàng PNJ 338 Phan Đình Phùng','2026-05-19 23:09:16.000000','02838218595','2026-05-27 23:42:08.346259',21.5873786,105.840539),('15b163de-539d-11f1-a4e1-00155d804b52',_binary '\0','45 Hàng Bạc, Phường Hàng Bạc, Quận Hoàn Kiếm, Hà Nội','PNJ-HN','PNJ Hoàn Kiếm','2026-05-19 23:09:16.000000','02439260124','2026-05-27 23:36:12.056041',NULL,NULL),('a5856b5c-223f-4673-bce4-5cd284d8ad6c',_binary '','Số 30 đường Quán Thánh','CN004','Trung Tâm Kim Hoàn PNJ 30 Quán Thánh','2026-05-27 23:40:12.108018','02839951788','2026-05-27 23:40:12.108018',16.2618755,108.0583978);
+INSERT INTO `branches` VALUES ('15b15c0b-539d-11f1-a4e1-00155d804b52',_binary '','170 Phan Đăng Lưu','CN001','PNJ Trụ sở chính','2026-05-19 23:09:16.000000','02839951703','2026-05-27 23:42:51.880498',10.8008565,106.682098),('15b161b8-539d-11f1-a4e1-00155d804b52',_binary '','338 Phan Đình Phùng','CN002','Cửa Hàng PNJ 338 Phan Đình Phùng','2026-05-19 23:09:16.000000','02838218595','2026-05-27 23:42:08.346259',21.5873786,105.840539),('15b163de-539d-11f1-a4e1-00155d804b52',_binary '\0','45 Hàng Bạc, Phường Hàng Bạc, Quận Hoàn Kiếm, Hà Nội','CN003','PNJ Hoàn Kiếm','2026-05-19 23:09:16.000000','02439260124','2026-05-27 23:36:12.056041',NULL,NULL),('a5856b5c-223f-4673-bce4-5cd284d8ad6c',_binary '','Số 30 đường Quán Thánh','CN004','Trung Tâm Kim Hoàn PNJ 30 Quán Thánh','2026-05-27 23:40:12.108018','02839951788','2026-05-27 23:40:12.108018',16.2618755,108.0583978);
 /*!40000 ALTER TABLE `branches` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -77,7 +77,7 @@ CREATE TABLE `categories` (
 
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
-INSERT INTO `categories` VALUES ('3448d1ce-d9e7-499f-a76c-161a41e21d06',_binary '','CAT517921','Nhẫn','2026-05-27 16:52:55.432927','Các sản phẩm nhẫn thời trang, nhẫn cưới, nhẫn kim cương, nhẫn vàng,...','2026-05-27 16:52:55.432927',NULL),('b9547fa1-8b4e-46fa-8bed-30728c3387ef',_binary '','CAT777478','Nhẫn Cầu hôn','2026-05-27 16:56:25.430539','Các mẫu nhẫn cầu hôn, nhẫn đính hôn với thiết kế sang trọng, tinh tế và ý nghĩa.','2026-05-27 16:56:25.430539','3448d1ce-d9e7-499f-a76c-161a41e21d06'),('b983e6d3-ab18-4c2e-b262-1a31429e5773',_binary '','CAT576779','Dây chuyền','2026-05-27 16:53:56.909084','Các mẫu dây chuyền trang sức, có thể kết hợp cùng mặt dây hoặc sử dụng riêng','2026-05-27 16:53:56.909084',NULL),('d9da14ae-b234-42b3-9fa6-029b47f89494',_binary '','CAT852365','Đồng hồ Kim cương','2026-05-27 16:57:38.760130','Các mẫu đồng hồ cao cấp được đính kim cương hoặc thiết kế theo phong cách sang trọng.','2026-05-27 16:57:38.760130',NULL),('f5a8131f-cc9e-428c-9611-806cf284ac98',_binary '','CAT839537','Dây chuyền Vàng','2026-05-27 16:57:28.065851','Các mẫu dây chuyền làm từ vàng, phù hợp sử dụng hằng ngày, làm quà tặng hoặc tích trữ.','2026-05-27 16:57:28.065851',NULL),('f630ae2a-0e3c-4060-9440-a3fd13d86285',_binary '','CAT638680','Nhẫn Kim cương','2026-05-27 16:54:30.846646','Các mẫu nhẫn được gắn kim cương, phù hợp làm trang sức cao cấp, quà tặng hoặc nhẫn đính hôn.','2026-05-27 16:56:07.837967','3448d1ce-d9e7-499f-a76c-161a41e21d06');
+INSERT INTO `categories` VALUES ('3448d1ce-d9e7-499f-a76c-161a41e21d06',_binary '','CAT517921','Nhẫn','2026-05-27 16:52:55.432927','Các sản phẩm nhẫn thời trang, nhẫn cưới, nhẫn kim cương, nhẫn vàng,...','2026-05-27 16:52:55.432927',NULL),('b9547fa1-8b4e-46fa-8bed-30728c3387ef',_binary '','CAT777478','Nhẫn Cầu hôn','2026-05-27 16:56:25.430539','Các mẫu nhẫn cầu hôn, nhẫn đính hôn với thiết kế sang trọng, tinh tế và ý nghĩa.','2026-06-04 21:56:38.838262','3448d1ce-d9e7-499f-a76c-161a41e21d06'),('b983e6d3-ab18-4c2e-b262-1a31429e5773',_binary '','CAT576779','Dây chuyền','2026-05-27 16:53:56.909084','Các mẫu dây chuyền trang sức, có thể kết hợp cùng mặt dây hoặc sử dụng riêng','2026-05-27 16:53:56.909084',NULL),('d9da14ae-b234-42b3-9fa6-029b47f89494',_binary '','CAT852365','Đồng hồ Kim cương','2026-05-27 16:57:38.760130','Các mẫu đồng hồ cao cấp được đính kim cương hoặc thiết kế theo phong cách sang trọng.','2026-05-27 16:57:38.760130',NULL),('f5a8131f-cc9e-428c-9611-806cf284ac98',_binary '','CAT839537','Dây chuyền Vàng','2026-05-27 16:57:28.065851','Các mẫu dây chuyền làm từ vàng, phù hợp sử dụng hằng ngày, làm quà tặng hoặc tích trữ.','2026-05-27 16:57:28.065851',NULL),('f630ae2a-0e3c-4060-9440-a3fd13d86285',_binary '','CAT638680','Nhẫn Kim cương','2026-05-27 16:54:30.846646','Các mẫu nhẫn được gắn kim cương, phù hợp làm trang sức cao cấp, quà tặng hoặc nhẫn đính hôn.','2026-05-27 16:56:07.837967','3448d1ce-d9e7-499f-a76c-161a41e21d06');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -109,7 +109,7 @@ CREATE TABLE `inventories` (
 
 LOCK TABLES `inventories` WRITE;
 /*!40000 ALTER TABLE `inventories` DISABLE KEYS */;
-INSERT INTO `inventories` VALUES ('87b4da80-7dde-4869-9778-75d870a9602a',5,10,'2026-05-27 22:56:16.290167','15b161b8-539d-11f1-a4e1-00155d804b52','14c245b7-ddd2-4d61-a15e-07269782627c'),('a5bc4020-0e73-46fa-ab33-746012f404cf',5,5,'2026-05-27 22:56:24.786261','15b161b8-539d-11f1-a4e1-00155d804b52','aa603df5-793f-482a-bd87-392ba2c1ce0c');
+INSERT INTO `inventories` VALUES ('10c1ec64-7b00-4be2-b6ac-2850acb994fe',5,10,'2026-06-04 22:42:00.052049','15b15c0b-539d-11f1-a4e1-00155d804b52','902ee1aa-87da-4157-b65e-93fc3e86b96c'),('6025b4c0-57f3-448d-aa1d-a4a71bbf4e4d',5,3,'2026-06-04 22:42:53.129150','15b15c0b-539d-11f1-a4e1-00155d804b52','b8ff6a69-dc59-40bc-96fc-8eba88640fd1'),('62dd2b9f-7708-4091-b59a-02950c595133',5,13,'2026-06-04 21:39:40.455433','15b15c0b-539d-11f1-a4e1-00155d804b52','aa603df5-793f-482a-bd87-392ba2c1ce0c'),('87b4da80-7dde-4869-9778-75d870a9602a',5,10,'2026-05-27 22:56:16.290167','15b161b8-539d-11f1-a4e1-00155d804b52','14c245b7-ddd2-4d61-a15e-07269782627c'),('a5bc4020-0e73-46fa-ab33-746012f404cf',5,3,'2026-06-04 21:39:55.072783','15b161b8-539d-11f1-a4e1-00155d804b52','aa603df5-793f-482a-bd87-392ba2c1ce0c');
 /*!40000 ALTER TABLE `inventories` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -130,6 +130,7 @@ CREATE TABLE `invoice_items` (
   `selling_price` decimal(18,2) NOT NULL,
   `invoice_id` varchar(255) NOT NULL,
   `product_variant_id` varchar(255) NOT NULL,
+  `import_price` decimal(18,2) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `FK46ae0lhu1oqs7cv91fn6y9n7w` (`invoice_id`),
   KEY `FKhm091slixwhcpm5309l9l7dtk` (`product_variant_id`),
@@ -144,6 +145,7 @@ CREATE TABLE `invoice_items` (
 
 LOCK TABLES `invoice_items` WRITE;
 /*!40000 ALTER TABLE `invoice_items` DISABLE KEYS */;
+INSERT INTO `invoice_items` VALUES ('56a74285-5e13-4376-8995-0929a62a5354',0.00,6551000.00,'PRD196039-2','Dây chuyền nam Vàng Trắng - 55',1,6551000.00,'ca051aa2-681e-41b7-ba86-8bfa6f743982','b8ff6a69-dc59-40bc-96fc-8eba88640fd1',0.00);
 /*!40000 ALTER TABLE `invoice_items` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -182,6 +184,7 @@ CREATE TABLE `invoices` (
 
 LOCK TABLES `invoices` WRITE;
 /*!40000 ALTER TABLE `invoices` DISABLE KEYS */;
+INSERT INTO `invoices` VALUES ('ca051aa2-681e-41b7-ba86-8bfa6f743982','2026-06-04 22:42:53.129150','linhne','0987555672',100000.00,6451000.00,'INV-ABF785AE','CASH','PAID',6551000.00,'15b15c0b-539d-11f1-a4e1-00155d804b52','616fc8ff-9462-4269-8466-a18d0163d368');
 /*!40000 ALTER TABLE `invoices` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -241,7 +244,7 @@ CREATE TABLE `product_images` (
 
 LOCK TABLES `product_images` WRITE;
 /*!40000 ALTER TABLE `product_images` DISABLE KEYS */;
-INSERT INTO `product_images` VALUES ('1c346d42-b3a7-4140-b18c-425e498d5d79','2026-05-27 22:55:34.524314','https://res.cloudinary.com/dtcp9yefv/image/upload/v1779897334/pnj/products/zhhfbbdnnl6aqqekvzpv.png',_binary '','pnj/products/zhhfbbdnnl6aqqekvzpv',NULL,'eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('79f44c3a-58dd-42c2-8ebd-948d6c95288c','2026-05-27 22:55:37.303637','https://res.cloudinary.com/dtcp9yefv/image/upload/v1779897336/pnj/products/kddgzl6nsfugpdvpfdgd.png',_binary '\0','pnj/products/kddgzl6nsfugpdvpfdgd',NULL,'eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('7bbf399e-3b98-4031-941d-d5288501309c','2026-05-27 22:55:43.649092','https://res.cloudinary.com/dtcp9yefv/image/upload/v1779897343/pnj/products/tto99m8dzsjvpowothvw.jpg',_binary '\0','pnj/products/tto99m8dzsjvpowothvw',NULL,'eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('c0fdabe0-cb98-4c60-bc0b-615778a3252a','2026-05-27 22:55:40.270576','https://res.cloudinary.com/dtcp9yefv/image/upload/v1779897340/pnj/products/niafop7lbpueihmyig4n.png',_binary '\0','pnj/products/niafop7lbpueihmyig4n',NULL,'eed0616f-9b94-47d1-8f53-8748b2ef9e96');
+INSERT INTO `product_images` VALUES ('1c346d42-b3a7-4140-b18c-425e498d5d79','2026-05-27 22:55:34.524314','https://res.cloudinary.com/dtcp9yefv/image/upload/v1779897334/pnj/products/zhhfbbdnnl6aqqekvzpv.png',_binary '','pnj/products/zhhfbbdnnl6aqqekvzpv',NULL,'eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('79f44c3a-58dd-42c2-8ebd-948d6c95288c','2026-05-27 22:55:37.303637','https://res.cloudinary.com/dtcp9yefv/image/upload/v1779897336/pnj/products/kddgzl6nsfugpdvpfdgd.png',_binary '\0','pnj/products/kddgzl6nsfugpdvpfdgd',NULL,'eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('7bbf399e-3b98-4031-941d-d5288501309c','2026-05-27 22:55:43.649092','https://res.cloudinary.com/dtcp9yefv/image/upload/v1779897343/pnj/products/tto99m8dzsjvpowothvw.jpg',_binary '\0','pnj/products/tto99m8dzsjvpowothvw',NULL,'eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('8d61b3e3-0908-43e1-a4f7-8ba4e4de76a0','2026-06-04 22:40:42.136489','https://res.cloudinary.com/dtcp9yefv/image/upload/v1780587641/pnj/products/yh7l4lxgpsxhcykaolwq.png',_binary '\0','pnj/products/yh7l4lxgpsxhcykaolwq',NULL,'f27935f2-d94f-447e-a218-55792a01d0c0'),('a9985cbc-f812-4734-9c2f-51625754373d','2026-06-04 22:40:42.879218','https://res.cloudinary.com/dtcp9yefv/image/upload/v1780587642/pnj/products/b3fnbtnoxvbfzzxexbv9.png',_binary '\0','pnj/products/b3fnbtnoxvbfzzxexbv9',NULL,'f27935f2-d94f-447e-a218-55792a01d0c0'),('c0fdabe0-cb98-4c60-bc0b-615778a3252a','2026-05-27 22:55:40.270576','https://res.cloudinary.com/dtcp9yefv/image/upload/v1779897340/pnj/products/niafop7lbpueihmyig4n.png',_binary '\0','pnj/products/niafop7lbpueihmyig4n',NULL,'eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('e4bf7caf-0fdd-4c9d-9941-739362dc0b2f','2026-06-04 22:40:40.815179','https://res.cloudinary.com/dtcp9yefv/image/upload/v1780587639/pnj/products/m3ctix9rwmdqovxqoczo.png',_binary '','pnj/products/m3ctix9rwmdqovxqoczo',NULL,'f27935f2-d94f-447e-a218-55792a01d0c0');
 /*!40000 ALTER TABLE `product_images` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -278,7 +281,7 @@ CREATE TABLE `product_variants` (
 
 LOCK TABLES `product_variants` WRITE;
 /*!40000 ALTER TABLE `product_variants` DISABLE KEYS */;
-INSERT INTO `product_variants` VALUES ('14c245b7-ddd2-4d61-a15e-07269782627c','2026-05-27 22:55:25.976567',NULL,0.00,12841000.00,'16','PRD196038-2',0,'2026-05-27 22:55:25.976567',7.50,'Chỉ','eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('aa603df5-793f-482a-bd87-392ba2c1ce0c','2026-05-27 22:55:25.976567',NULL,0.00,13174000.00,'15','SKU196038',0,'2026-05-27 22:55:25.976567',7.50,'Chỉ','eed0616f-9b94-47d1-8f53-8748b2ef9e96');
+INSERT INTO `product_variants` VALUES ('14c245b7-ddd2-4d61-a15e-07269782627c','2026-05-27 22:55:25.976567',NULL,0.00,12841000.00,'16','PRD196038-2',0,'2026-05-27 22:55:25.976567',7.50,'Chỉ','eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('902ee1aa-87da-4157-b65e-93fc3e86b96c','2026-06-04 22:40:37.101101',NULL,5010000.00,6210000.00,'50','PRD196039-1',0,'2026-06-04 22:41:12.052014',1.00,'Chỉ','f27935f2-d94f-447e-a218-55792a01d0c0'),('aa603df5-793f-482a-bd87-392ba2c1ce0c','2026-05-27 22:55:25.976567',NULL,0.00,13174000.00,'15','SKU196038',0,'2026-05-27 22:55:25.976567',7.50,'Chỉ','eed0616f-9b94-47d1-8f53-8748b2ef9e96'),('b8ff6a69-dc59-40bc-96fc-8eba88640fd1','2026-06-04 22:41:12.052014',NULL,5550999.00,6551000.00,'55','PRD196039-2',0,'2026-06-04 22:41:12.052014',0.00,'Chỉ','f27935f2-d94f-447e-a218-55792a01d0c0');
 /*!40000 ALTER TABLE `product_variants` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -324,7 +327,7 @@ CREATE TABLE `products` (
 
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
-INSERT INTO `products` VALUES ('eed0616f-9b94-47d1-8f53-8748b2ef9e96','2026-05-27 22:55:25.975572','Vượt qua hành trình mài giũa dưới bàn tay của các nghệ nhân, kim cương gắn liền với biểu tượng của tình yêu thủy chung, son sắt. Với sắc vàng chuẩn mực 18K rực rỡ cùng vẻ đẹp lấp lánh và tinh khiết của kim cương, PNJ mang đến nhẫn cưới hiện đại nhưng vẫn giữ được nét truyền thống vốn có.','UNISEX','PRD196038','Nhẫn cưới nam Kim cương','ACTIVE','2026-05-27 22:55:25.975572','3448d1ce-d9e7-499f-a76c-161a41e21d06','1d046758-2380-42c9-aeee-8a4ab4a90f9c','84dcd341-1c92-45a0-bbd0-91604ca58c28','2e26b584-60ef-41b0-ab84-c66c3cdd01fc',NULL);
+INSERT INTO `products` VALUES ('eed0616f-9b94-47d1-8f53-8748b2ef9e96','2026-05-27 22:55:25.975572','Vượt qua hành trình mài giũa dưới bàn tay của các nghệ nhân, kim cương gắn liền với biểu tượng của tình yêu thủy chung, son sắt. Với sắc vàng chuẩn mực 18K rực rỡ cùng vẻ đẹp lấp lánh và tinh khiết của kim cương, PNJ mang đến nhẫn cưới hiện đại nhưng vẫn giữ được nét truyền thống vốn có.','UNISEX','PRD196038','Nhẫn cưới nam Kim cương','ACTIVE','2026-05-27 22:55:25.975572','3448d1ce-d9e7-499f-a76c-161a41e21d06','1d046758-2380-42c9-aeee-8a4ab4a90f9c','84dcd341-1c92-45a0-bbd0-91604ca58c28','2e26b584-60ef-41b0-ab84-c66c3cdd01fc',NULL),('f27935f2-d94f-447e-a218-55792a01d0c0','2026-06-04 22:40:37.101101','Bằng việc kết hợp chất liệu Vàng Ý 75% (18K) cùng thiết kế tinh tế, sợi dây chuyền vàng MANCODE by PNJ chính là điểm nhấn nổi bật, tô điểm thêm vẻ đẹp thanh lịch và nam tính cho phái mạnh. Dây đeo chắc chắn thích hợp với những bộ trang phục tối giản, đồng thời tạo điểm nhìn cân bằng với các phụ kiện khác.\n\nDù diện lên bộ cánh dạ tiệc hay đơn giản là oufit thường ngày, chiếc dây chuyền sẽ tạo điểm nhấn tuyệt đối cho bộ outfit và khơi gợi ánh nhìn xung quanh.','UNISEX','PRD196039','Dây chuyền nam Vàng Trắng','ACTIVE','2026-06-04 22:41:12.048017','f5a8131f-cc9e-428c-9611-806cf284ac98','1aae8753-3d86-4392-ac4c-1ec86d6296e3','84dcd341-1c92-45a0-bbd0-91604ca58c28','2e26b584-60ef-41b0-ab84-c66c3cdd01fc',NULL);
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -344,7 +347,7 @@ CREATE TABLE `refresh_tokens` (
   UNIQUE KEY `UKghpmfn23vmxfu3spu3lfg4r2d` (`token`),
   UNIQUE KEY `UK7tdcd6ab5wsgoudnvj7xf1b7l` (`user_id`),
   CONSTRAINT `FK1lih5y2npsf8u5o3vhdb9y0os` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -353,7 +356,7 @@ CREATE TABLE `refresh_tokens` (
 
 LOCK TABLES `refresh_tokens` WRITE;
 /*!40000 ALTER TABLE `refresh_tokens` DISABLE KEYS */;
-INSERT INTO `refresh_tokens` VALUES (15,'2026-06-03 14:49:36.947175','f959c843-6be6-4c50-ad60-a694a710050d','616fc8ff-9462-4269-8466-a18d0163d368');
+INSERT INTO `refresh_tokens` VALUES (18,'2026-06-11 15:13:27.333119','a194b74f-1437-4ace-8020-d2a01d4e9b94','616fc8ff-9462-4269-8466-a18d0163d368');
 /*!40000 ALTER TABLE `refresh_tokens` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -390,7 +393,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES ('616fc8ff-9462-4269-8466-a18d0163d368','2026-05-19 23:13:12.559285','baongoc04@gmail.com','Nguyễn Bảo Ngọc','$2a$10$qZP81A7Ej5bUKGc8ZkToPeDLFIPkqC/7jziMgCdjVmw2OPBsmPjve','0987345127','ADMIN','ACTIVE','2026-05-19 23:13:12.559285','admin',NULL);
+INSERT INTO `users` VALUES ('616fc8ff-9462-4269-8466-a18d0163d368','2026-05-19 23:13:12.559285','baongoc04@gmail.com','Phạm Bảo Ngọc','$2a$10$huJbta8dlXG3fFqhZq12B.VvbsGIdJPakYom81wuMzFqXKRHRhSqC','0987345127','ADMIN','ACTIVE','2026-06-04 22:13:42.188802','admin',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -403,4 +406,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-05-30 15:37:05
+-- Dump completed on 2026-06-04 23:13:14

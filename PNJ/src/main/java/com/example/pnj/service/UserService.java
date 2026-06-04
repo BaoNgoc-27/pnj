@@ -94,10 +94,48 @@ public class UserService {
         userRepository.save(user);
     }
 
+    // ---- profile & password ----
+    public UserResponse getProfile(String username) {
+        return toResponse(findByUsernameOrThrow(username));
+    }
+
+    @Transactional
+    public UserResponse updateProfile(String username, com.example.pnj.dto.request.UserProfileRequest req) {
+        User user = findByUsernameOrThrow(username);
+        
+        // Check duplicate email
+        if (req.getEmail() != null && !req.getEmail().equals(user.getEmail()) 
+                && userRepository.existsByEmail(req.getEmail())) {
+            throw new DuplicateResourceException("Email already exists: " + req.getEmail());
+        }
+
+        user.setFullName(req.getFullName());
+        user.setEmail(req.getEmail());
+        user.setPhone(req.getPhone());
+        user.setUpdatedAt(LocalDateTime.now());
+        return toResponse(userRepository.save(user));
+    }
+
+    @Transactional
+    public void changePassword(String username, com.example.pnj.dto.request.ChangePasswordRequest req) {
+        User user = findByUsernameOrThrow(username);
+        if (!passwordEncoder.matches(req.getOldPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Mật khẩu cũ không chính xác");
+        }
+        user.setPassword(passwordEncoder.encode(req.getNewPassword()));
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.save(user);
+    }
+
     // ---- helpers ----
     private User findOrThrow(String id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User", id));
+    }
+
+    private User findByUsernameOrThrow(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User", username));
     }
 
     private Branch resolveBranch(String branchId) {

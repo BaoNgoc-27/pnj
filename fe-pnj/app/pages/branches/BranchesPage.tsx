@@ -76,10 +76,15 @@ export default function BranchesPage() {
     );
   }
 
-  const openCreateModal = () => {
+  const openCreateModal = async () => {
     setModalMode("create");
     setSelectedId(null);
-    setBranchCode("");
+    try {
+      const res = await apiFetch("/branches/next-code");
+      setBranchCode(res.data || "");
+    } catch (err) {
+      setBranchCode("");
+    }
     setBranchName("");
     setAddress("");
     setPhone("");

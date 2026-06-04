@@ -42,6 +42,11 @@ public class BranchController {
         return ResponseEntity.ok(ApiResponse.ok(branchService.getAllList()));
     }
 
+    @GetMapping("/next-code")
+    public ResponseEntity<ApiResponse<String>> getNextCode() {
+        return ResponseEntity.ok(ApiResponse.ok(branchService.generateBranchCode()));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<BranchResponse>> getById(@PathVariable String id) {
         return ResponseEntity.ok(ApiResponse.ok(branchService.getById(id)));

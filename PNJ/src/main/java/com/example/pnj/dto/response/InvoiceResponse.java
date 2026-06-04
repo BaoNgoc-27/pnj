@@ -35,6 +35,7 @@ public class InvoiceResponse {
         private Integer quantity;
         /** Giá lúc bán – snapshot, KHÔNG phải giá hiện tại của sản phẩm */
         private BigDecimal sellingPrice;
+        private BigDecimal importPrice;
         private BigDecimal discountAmount;
         private BigDecimal lineTotal;
     }

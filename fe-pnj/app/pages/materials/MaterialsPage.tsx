@@ -4,6 +4,7 @@ import { useAuth } from "~/lib/useAuth";
 import { canManageCatalog } from "~/lib/permissions";
 import { apiFetch } from "~/lib/api";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
+import { toast } from "react-hot-toast";
 import type { Material } from "~/types/material";
 
 type FormState = {
@@ -84,13 +85,21 @@ export default function MaterialsPage() {
     );
   }
 
-  const openCreateModal = () => {
+  const openCreateModal = async () => {
     setModalMode("create");
     setSelectedId(null);
-    setForm({
-      ...INIT_FORM,
-      materialCode: "", // Tự động sinh ở backend
-    });
+    try {
+      const res = await apiFetch("/materials/next-code");
+      setForm({
+        ...INIT_FORM,
+        materialCode: res.data || "",
+      });
+    } catch (err) {
+      setForm({
+        ...INIT_FORM,
+        materialCode: "",
+      });
+    }
     setModalOpen(true);
   };
 
@@ -133,8 +142,9 @@ export default function MaterialsPage() {
 
       setModalOpen(false);
       loadData();
+      toast.success(modalMode === "create" ? "Thêm chất liệu thành công!" : "Cập nhật thành công!");
     } catch (err: any) {
-      alert(err.message || "Đã xảy ra lỗi khi lưu chất liệu");
+      toast.error(err.message || "Đã xảy ra lỗi khi lưu chất liệu");
     } finally {
       setSubmitting(false);
     }
@@ -147,8 +157,9 @@ export default function MaterialsPage() {
       await apiFetch(`/materials/${deleteTarget.id}`, { method: "DELETE" });
       setDeleteTarget(null);
       loadData();
+      toast.success("Xóa chất liệu thành công!");
     } catch (err: any) {
-      alert(err.message || "Không thể xóa chất liệu đã được gắn với sản phẩm");
+      toast.error(err.message || "Không thể xóa chất liệu đã được gắn với sản phẩm");
     } finally {
       setDeleting(false);
     }
@@ -351,10 +362,10 @@ export default function MaterialsPage() {
                   <label className="text-xs font-semibold text-slate-500">Mã thuộc tính (Tự động sinh)</label>
                   <input
                     type="text"
-                    disabled={modalMode === "edit"}
+                    disabled
                     value={form.materialCode}
                     onChange={(e) => setForm({ ...form, materialCode: e.target.value.toUpperCase() })}
-                    placeholder="Để trống để tự động sinh"
+                    placeholder="Đang tải mã..."
                     className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-brand disabled:bg-slate-50"
                   />
                 </div>

@@ -6,6 +6,7 @@ import { apiFetch } from "~/lib/api";
 import { formatCurrency, formatDate } from "~/lib/format";
 import StatCard from "~/components/ui/StatCard";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
+import { toast } from "react-hot-toast";
 import type { Product, ProductStatus } from "~/types/product";
 
 type CategoryOpt = {
@@ -130,12 +131,21 @@ export default function ProductManagementPage() {
     );
   }
 
-  const openCreateModal = () => {
+  const openCreateModal = async () => {
     setModalMode("create");
     setSelectedId(null);
-    setProductCode("");
+    
+    let defaultCode = "";
+    try {
+      const res = await apiFetch("/products/next-code");
+      defaultCode = res.data;
+    } catch (e) {
+      defaultCode = `PRD${Date.now().toString().slice(-6)}`;
+    }
+
+    setProductCode(defaultCode);
     setProductName("");
-    if (categories.length > 0) setCategoryId(categories[0].id);
+    setCategoryId("");
     setMaterialId("");
     setPurityId("");
     setColorId("");
@@ -144,7 +154,7 @@ export default function ProductManagementPage() {
     setDescription("");
     setStatus("ACTIVE");
     setVariants([{
-      skuCode: `SKU${Date.now().toString().slice(-6)}`,
+      skuCode: defaultCode + "-1",
       size: "12",
       weight: 1.0,
       weightUnit: "Chỉ",
@@ -219,21 +229,25 @@ export default function ProductManagementPage() {
       }
 
       if (imageFiles && imageFiles.length > 0 && targetId) {
-        for (let i = 0; i < imageFiles.length; i++) {
+        const uploadPromises = Array.from(imageFiles).map((file, i) => {
           const formData = new FormData();
-          formData.append("file", imageFiles[i]);
+          formData.append("file", file);
           formData.append("mainImage", i === 0 ? "true" : "false");
-          await apiFetch(`/products/${targetId}/images`, {
+
+          return apiFetch(`/products/${targetId}/images`, {
             method: "POST",
             body: formData,
           });
-        }
+        });
+
+        await Promise.all(uploadPromises);
       }
 
       setModalOpen(false);
       loadData();
+      toast.success(modalMode === "create" ? "Thêm sản phẩm thành công!" : "Cập nhật thành công!");
     } catch (err: any) {
-      alert(err.message || "Đã xảy ra lỗi khi lưu thông tin sản phẩm");
+      toast.error(err.message || "Đã xảy ra lỗi khi lưu sản phẩm");
     } finally {
       setSubmitting(false);
     }
@@ -246,8 +260,9 @@ export default function ProductManagementPage() {
       await apiFetch(`/products/${deleteTarget.id}`, { method: "DELETE" });
       setDeleteTarget(null);
       loadData();
+      toast.success("Xóa sản phẩm thành công!");
     } catch (err: any) {
-      alert(err.message || "Không thể xóa sản phẩm đã có hóa đơn hoặc tồn kho liên quan");
+      toast.error(err.message || "Không thể xóa sản phẩm đã có hóa đơn hoặc tồn kho liên quan");
     } finally {
       setDeleting(false);
     }
@@ -267,8 +282,9 @@ export default function ProductManagementPage() {
         body: formData,
       });
       await loadData();
+      toast.success("Tải ảnh thành công!");
     } catch (err: any) {
-      alert(err.message || "Lỗi khi tải ảnh lên");
+      toast.error(err.message || "Lỗi tải ảnh");
     } finally {
       setUploadingImage(false);
       if (e.target) e.target.value = '';
@@ -282,8 +298,9 @@ export default function ProductManagementPage() {
       await apiFetch(`/products/${selectedId}/images/${deleteImageId}`, { method: "DELETE" });
       setDeleteImageId(null);
       await loadData();
+      toast.success("Xóa ảnh thành công!");
     } catch (err: any) {
-      alert(err.message || "Lỗi khi xóa ảnh");
+      toast.error(err.message || "Không thể xóa ảnh này");
     } finally {
       setDeletingImage(false);
     }
@@ -602,10 +619,10 @@ export default function ProductManagementPage() {
                   <label className="text-xs font-semibold text-slate-500">Mã sản phẩm (Tự động sinh nếu để trống)</label>
                   <input
                     type="text"
-                    disabled={modalMode === "edit"}
+                    disabled
                     value={productCode}
                     onChange={(e) => setProductCode(e.target.value.toUpperCase())}
-                    placeholder="Ví dụ: SP0001 (hoặc để trống)"
+                    placeholder="Đang tải mã..."
                     className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-brand disabled:bg-slate-50"
                   />
                 </div>
@@ -844,11 +861,24 @@ export default function ProductManagementPage() {
             
             <div className="p-6 overflow-y-auto flex-1">
               <div className="grid md:grid-cols-[200px_1fr] gap-6 mb-6">
-                <div className="aspect-square bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-center overflow-hidden">
+                <div className="bg-slate-50 rounded-2xl border border-slate-100 p-4 flex flex-col gap-4 max-h-[400px] overflow-y-auto">
                   {detailTarget.images && detailTarget.images.length > 0 ? (
-                    <img src={detailTarget.images[0].imageUrl} alt="Ảnh SP" className="w-full h-full object-cover" />
+                    <>
+                      <div className="aspect-square rounded-xl overflow-hidden border border-slate-200">
+                        <img src={detailTarget.images[0].imageUrl} alt="Ảnh SP" className="w-full h-full object-cover" />
+                      </div>
+                      {detailTarget.images.length > 1 && (
+                        <div className="grid grid-cols-4 gap-2">
+                          {detailTarget.images.slice(1).map((img) => (
+                            <div key={img.id} className="aspect-square rounded-lg overflow-hidden border border-slate-200">
+                              <img src={img.imageUrl} alt="Ảnh SP" className="w-full h-full object-cover" />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
                   ) : (
-                    <div className="text-slate-300 text-3xl font-light">Mẫu</div>
+                    <div className="aspect-square flex items-center justify-center text-slate-300 text-3xl font-light">Mẫu</div>
                   )}
                 </div>
                 <div className="space-y-4">

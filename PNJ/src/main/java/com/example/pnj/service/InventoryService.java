@@ -2,7 +2,6 @@ package com.example.pnj.service;
 
 import com.example.pnj.dto.request.InventoryRequest;
 import com.example.pnj.dto.response.InventoryResponse;
-import com.example.pnj.exception.DuplicateResourceException;
 import com.example.pnj.exception.ResourceNotFoundException;
 import com.example.pnj.model.Branch;
 import com.example.pnj.model.Inventory;
@@ -45,8 +44,8 @@ public class InventoryService {
         return inventoryRepository.findByProductVariantId(variantId).stream().map(this::toResponse).toList();
     }
 
-    public List<InventoryResponse> getLowStock() {
-        return inventoryRepository.findLowStock().stream().map(this::toResponse).toList();
+    public List<InventoryResponse> getLowStock(String branchId) {
+        return inventoryRepository.findLowStock(branchId).stream().map(this::toResponse).toList();
     }
 
     @Transactional

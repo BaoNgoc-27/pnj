@@ -23,6 +23,11 @@ public class MaterialController {
 
     private final MaterialService materialService;
 
+    @GetMapping("/next-code")
+    public ResponseEntity<ApiResponse<String>> getNextCode() {
+        return ResponseEntity.ok(ApiResponse.ok("Next material code", materialService.generateMaterialCode()));
+    }
+
     @GetMapping
     public ResponseEntity<ApiResponse<Page<MaterialResponse>>> getAll(
             @RequestParam(required = false) String type,

@@ -3,7 +3,6 @@ package com.example.pnj.model;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
-import org.hibernate.validator.constraints.UUID;
 
 import java.time.LocalDateTime;
 

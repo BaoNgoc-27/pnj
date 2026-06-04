@@ -4,6 +4,7 @@ import { useAuth } from "~/lib/useAuth";
 import { canManageCatalog } from "~/lib/permissions";
 import { apiFetch } from "~/lib/api";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
+import { toast } from "react-hot-toast";
 import type { Category } from "~/types/category";
 
 type FormState = {
@@ -72,13 +73,21 @@ export default function CategoriesPage() {
     );
   }
 
-  const openCreateModal = () => {
+  const openCreateModal = async () => {
     setModalMode("create");
     setSelectedId(null);
-    setForm({
-      ...INIT_FORM,
-      categoryCode: `CAT${Date.now().toString().slice(-6)}`,
-    });
+    try {
+      const res = await apiFetch("/categories/next-code");
+      setForm({
+        ...INIT_FORM,
+        categoryCode: res.data || "",
+      });
+    } catch (err) {
+      setForm({
+        ...INIT_FORM,
+        categoryCode: "",
+      });
+    }
     setModalOpen(true);
   };
 
@@ -123,8 +132,9 @@ export default function CategoriesPage() {
 
       setModalOpen(false);
       loadCategories();
+      toast.success(modalMode === "create" ? "Thêm danh mục thành công!" : "Cập nhật thành công!");
     } catch (err: any) {
-      alert(err.message || "Đã xảy ra lỗi khi lưu danh mục");
+      toast.error(err.message || "Đã xảy ra lỗi khi lưu danh mục");
     } finally {
       setSubmitting(false);
     }
@@ -137,8 +147,9 @@ export default function CategoriesPage() {
       await apiFetch(`/categories/${deleteTarget.id}`, { method: "DELETE" });
       setDeleteTarget(null);
       loadCategories();
+      toast.success("Xóa danh mục thành công!");
     } catch (err: any) {
-      alert(err.message || "Không thể xóa danh mục đã chứa sản phẩm");
+      toast.error(err.message || "Không thể xóa danh mục đã chứa sản phẩm");
     } finally {
       setDeleting(false);
     }
@@ -305,10 +316,10 @@ export default function CategoriesPage() {
                     type="text"
                     required
                     disabled
+                    placeholder="Mã sinh tự động"
                     value={form.categoryCode}
                     onChange={(e) => setForm({ ...form, categoryCode: e.target.value.toUpperCase() })}
-                    placeholder="Ví dụ: NHAN, VONGTAY"
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm outline-none focus:border-brand disabled:bg-slate-50"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm outline-none bg-slate-50 text-slate-500 font-semibold cursor-not-allowed"
                   />
                 </div>
                 <div>

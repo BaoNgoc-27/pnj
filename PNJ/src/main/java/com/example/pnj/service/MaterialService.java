@@ -80,7 +80,7 @@ public class MaterialService {
         materialRepository.save(material);
     }
 
-    private String generateMaterialCode() {
+    public String generateMaterialCode() {
         return materialRepository.findTopByOrderByMaterialCodeDesc()
                 .map(Material::getMaterialCode)
                 .filter(c -> c.startsWith("MAT"))

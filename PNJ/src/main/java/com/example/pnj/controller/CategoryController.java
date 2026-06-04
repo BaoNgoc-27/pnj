@@ -19,6 +19,12 @@ public class CategoryController {
 
     private final CategoryService categoryService;
 
+    /** Lấy mã hạng mục tiếp theo */
+    @GetMapping("/next-code")
+    public ResponseEntity<ApiResponse<String>> getNextCode() {
+        return ResponseEntity.ok(ApiResponse.ok("Next category code", categoryService.generateCategoryCode()));
+    }
+
     /** Lấy toàn bộ hạng mục (phẳng — dùng cho admin quản lý) */
     @GetMapping
     public ResponseEntity<ApiResponse<List<CategoryResponse>>> getAll() {

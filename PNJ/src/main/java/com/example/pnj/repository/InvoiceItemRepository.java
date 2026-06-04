@@ -21,6 +21,23 @@ public interface InvoiceItemRepository extends JpaRepository<InvoiceItem, String
     Long sumQuantitySoldByProductId(@Param("productId") String productId,
                                     @Param("status") InvoiceStatus status);
 
+    @Query("""
+            SELECT COALESCE(SUM(
+                CASE WHEN ii.importPrice IS NULL OR ii.importPrice = 0 
+                THEN COALESCE(ii.productVariant.importPrice, 0)
+                ELSE ii.importPrice END * ii.quantity
+            ), 0)
+            FROM InvoiceItem ii
+            JOIN ii.invoice inv
+            WHERE inv.status = :status
+              AND (:branchId IS NULL OR inv.branch.id = :branchId)
+              AND inv.createdAt BETWEEN :from AND :to
+            """)
+    java.math.BigDecimal sumImportCost(@Param("branchId") String branchId,
+                                       @Param("from") java.time.LocalDateTime from,
+                                       @Param("to") java.time.LocalDateTime to,
+                                       @Param("status") InvoiceStatus status);
+
     /** Top N sản phẩm bán chạy — giới hạn bằng Pageable phía service */
     @Query("""
             SELECT ii.productCode, ii.productName, SUM(ii.quantity) AS totalQty

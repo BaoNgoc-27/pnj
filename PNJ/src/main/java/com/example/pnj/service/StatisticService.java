@@ -32,7 +32,18 @@ public class StatisticService {
                 ? filter.getTo().atTime(LocalTime.MAX)
                 : LocalDateTime.now();
 
-        BigDecimal totalRevenue = invoiceRepository.sumRevenue(filter.getBranchId(), from, to, InvoiceStatus.PAID);
+        List<Object[]> stats = invoiceRepository.sumStatistics(filter.getBranchId(), from, to, InvoiceStatus.PAID);
+        BigDecimal totalRevenue = BigDecimal.ZERO;
+        BigDecimal totalDiscount = BigDecimal.ZERO;
+        BigDecimal netRev = BigDecimal.ZERO;
+        
+        if (!stats.isEmpty() && stats.get(0) != null) {
+            Object[] row = stats.get(0);
+            totalRevenue = (BigDecimal) row[0];
+            totalDiscount = (BigDecimal) row[1];
+            netRev = (BigDecimal) row[2];
+        }
+
         Long totalInvoices = invoiceRepository.countPaid(filter.getBranchId(), from, to, InvoiceStatus.PAID);
 
         // Tổng sản phẩm bán = sum quảng cáo của toàn bộ top-selling (PAID)
@@ -41,12 +52,16 @@ public class StatisticService {
                 .mapToLong(r -> ((Number) r[2]).longValue())
                 .sum();
 
+        BigDecimal totalImportCost = invoiceItemRepository.sumImportCost(filter.getBranchId(), from, to, InvoiceStatus.PAID);
+        BigDecimal grossProfit = netRev.subtract(totalImportCost != null ? totalImportCost : BigDecimal.ZERO);
+
         return BusinessStatisticDto.builder()
                 .totalInvoices(totalInvoices)
                 .totalProductsSold(totalProductsSold)
-                .totalRevenue(totalRevenue != null ? totalRevenue : BigDecimal.ZERO)
-                .totalDiscount(BigDecimal.ZERO)
-                .netRevenue(totalRevenue != null ? totalRevenue : BigDecimal.ZERO)
+                .totalRevenue(totalRevenue)
+                .totalDiscount(totalDiscount)
+                .netRevenue(netRev)
+                .grossProfit(grossProfit)
                 .build();
     }
 

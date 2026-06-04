@@ -45,8 +45,10 @@ public class InventoryController {
     }
 
     @GetMapping("/low-stock")
-    public ResponseEntity<ApiResponse<List<InventoryResponse>>> getLowStock() {
-        return ResponseEntity.ok(ApiResponse.ok(inventoryService.getLowStock()));
+    public ResponseEntity<ApiResponse<List<InventoryResponse>>> getLowStock(
+            @RequestParam(required = false) String branchId
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(inventoryService.getLowStock(branchId)));
     }
 
     /** Tạo mới hoặc cập nhật số lượng tồn kho cho cặp (product, branch) */

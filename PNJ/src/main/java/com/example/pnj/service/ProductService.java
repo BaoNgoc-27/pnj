@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -163,19 +162,19 @@ public class ProductService {
         productRepository.save(product);
     }
 
-    private String generateProductCode() {
+    public String generateProductCode() {
         return productRepository.findTopByOrderByProductCodeDesc()
                 .map(Product::getProductCode)
-                .filter(c -> c.startsWith("SP"))
+                .filter(c -> c.startsWith("PRD"))
                 .map(c -> {
                     try {
-                        int num = Integer.parseInt(c.substring(2));
-                        return String.format("SP%04d", num + 1);
+                        int num = Integer.parseInt(c.substring(3));
+                        return String.format("PRD%04d", num + 1);
                     } catch (Exception e) {
-                        return "SP0001";
+                        return "PRD0001";
                     }
                 })
-                .orElse("SP0001");
+                .orElse("PRD0001");
     }
 
     // ---- helpers ----
@@ -195,7 +194,13 @@ public class ProductService {
                 variant.setProduct(product);
                 variant.setCreatedAt(LocalDateTime.now());
             }
-            variant.setSkuCode(req.getSkuCode());
+            String sku = req.getSkuCode();
+            if (sku == null || sku.trim().isEmpty()) {
+                String sizeOrWeight = req.getSize() != null && !req.getSize().trim().isEmpty() ? req.getSize().trim() : 
+                                      (req.getWeight() != null ? String.valueOf(req.getWeight()) : "V");
+                sku = product.getProductCode() + "-" + sizeOrWeight.replace(" ", "").toUpperCase();
+            }
+            variant.setSkuCode(sku);
             variant.setSize(req.getSize());
             variant.setWeight(req.getWeight());
             variant.setWeightUnit(req.getWeightUnit());

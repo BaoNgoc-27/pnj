@@ -11,10 +11,14 @@ import java.util.Optional;
 public interface CategoryRepository extends JpaRepository<Category, String> {
     boolean existsByCategoryCode(String categoryCode);
     Optional<Category> findByCategoryCode(String categoryCode);
+    Optional<Category> findTopByOrderByCategoryCodeDesc();
+
+    /** Lấy tất cả hạng mục */
+    List<Category> findByActiveTrue();
 
     /** Lấy tất cả hạng mục gốc (không có cha) */
-    List<Category> findByParentIsNull();
+    List<Category> findByParentIsNullAndActiveTrue();
 
     /** Lấy tất cả hạng mục con của một hạng mục cha */
-    List<Category> findByParentId(String parentId);
+    List<Category> findByParentIdAndActiveTrue(String parentId);
 }

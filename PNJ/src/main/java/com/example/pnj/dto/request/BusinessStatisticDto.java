@@ -20,4 +20,6 @@ public class BusinessStatisticDto {
     private BigDecimal totalDiscount;
 
     private BigDecimal netRevenue;
+
+    private BigDecimal grossProfit;
 }

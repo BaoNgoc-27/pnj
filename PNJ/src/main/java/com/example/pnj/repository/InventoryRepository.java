@@ -29,8 +29,8 @@ public interface InventoryRepository extends JpaRepository<Inventory, String> {
     List<Inventory> findByProductVariantId(String variantId);
 
     /** Tìm tồn kho < minQuantity (cảnh báo hàng sắp hết) */
-    @Query("SELECT i FROM Inventory i WHERE i.minQuantity IS NOT NULL AND i.quantity < i.minQuantity")
-    List<Inventory> findLowStock();
+    @Query("SELECT i FROM Inventory i WHERE i.minQuantity IS NOT NULL AND i.quantity <= i.minQuantity AND (:branchId IS NULL OR i.branch.id = :branchId)")
+    List<Inventory> findLowStock(@Param("branchId") String branchId);
 
     /** Tổng tồn kho của 1 sản phẩm trên tất cả chi nhánh */
     @Query("SELECT COALESCE(SUM(i.quantity), 0) FROM Inventory i WHERE i.productVariant.product.id = :productId")

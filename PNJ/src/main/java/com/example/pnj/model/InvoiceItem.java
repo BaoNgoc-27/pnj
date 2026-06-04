@@ -39,6 +39,10 @@ public class InvoiceItem {
     @Column(nullable = false, precision = 18, scale = 2)
     private BigDecimal sellingPrice;
 
+    @Column(nullable = false, precision = 18, scale = 2)
+    @Builder.Default
+    private BigDecimal importPrice = BigDecimal.ZERO;
+
     @Column(precision = 18, scale = 2)
     private BigDecimal discountAmount;
 

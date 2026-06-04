@@ -92,6 +92,7 @@ public class InvoiceService {
                     .productName(variant.getProduct().getProductName() + " - " + variant.getSize())   // snapshot
                     .quantity(itemReq.getQuantity())
                     .sellingPrice(snapshotPrice)             // snapshot
+                    .importPrice(variant.getImportPrice() != null ? variant.getImportPrice() : BigDecimal.ZERO) // snapshot
                     .discountAmount(itemDiscount)
                     .lineTotal(lineTotal)
                     .build());
@@ -168,6 +169,9 @@ public class InvoiceService {
                         .productName(i.getProductName())
                         .quantity(i.getQuantity())
                         .sellingPrice(i.getSellingPrice())   // snapshot
+                        .importPrice((i.getImportPrice() != null && i.getImportPrice().compareTo(BigDecimal.ZERO) > 0)
+                                ? i.getImportPrice()
+                                : (i.getProductVariant().getImportPrice() != null ? i.getProductVariant().getImportPrice() : BigDecimal.ZERO)) // fallback for old invoices
                         .discountAmount(i.getDiscountAmount())
                         .lineTotal(i.getLineTotal())
                         .build())

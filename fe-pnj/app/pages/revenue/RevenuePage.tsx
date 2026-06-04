@@ -4,6 +4,7 @@ import RevenueLineChart from "~/components/charts/RevenueLineChart";
 import { useAuth } from "~/lib/useAuth";
 import { formatCurrency } from "~/lib/format";
 import StatCard from "~/components/ui/StatCard";
+import { Calendar } from "lucide-react";
 import { apiFetch } from "~/lib/api";
 import type { RevenueRecord } from "~/types/revenue";
 
@@ -32,6 +33,7 @@ export default function RevenuePage() {
     totalRevenue: 0,
     totalDiscount: 0,
     netRevenue: 0,
+    grossProfit: 0,
   });
 
   const [revenueData, setRevenueData] = useState<RevenueRecord[]>([]);
@@ -78,6 +80,7 @@ export default function RevenuePage() {
           totalRevenue: statsRes.data.totalRevenue || 0,
           totalDiscount: statsRes.data.totalDiscount || 0,
           netRevenue: statsRes.data.netRevenue || 0,
+          grossProfit: statsRes.data.grossProfit || 0,
         });
       }
 
@@ -101,17 +104,26 @@ export default function RevenuePage() {
           return matchesBranch && matchesDate && inv.status === "PAID";
         });
 
-        // Group by Month
-        const monthlyMap: Record<string, { revenue: number; orders: number }> = {};
+        // Group into months for charts
+        const monthlyMap: Record<string, { revenue: number; orders: number; grossProfit: number }> = {};
         
         filteredList.forEach((inv) => {
           const date = new Date(inv.createdAt);
           const key = `Tháng ${date.getMonth() + 1}`;
           if (!monthlyMap[key]) {
-            monthlyMap[key] = { revenue: 0, orders: 0 };
+            monthlyMap[key] = { revenue: 0, orders: 0, grossProfit: 0 };
           }
-          monthlyMap[key].revenue += inv.finalAmount || inv.totalAmount || 0;
+          const rev = inv.finalAmount || inv.totalAmount || 0;
+          monthlyMap[key].revenue += rev;
           monthlyMap[key].orders += 1;
+
+          let importCost = 0;
+          if (inv.items && Array.isArray(inv.items)) {
+            inv.items.forEach((item: any) => {
+              importCost += (item.importPrice || 0) * (item.quantity || 0);
+            });
+          }
+          monthlyMap[key].grossProfit += (rev - importCost);
         });
 
         // Convert to RevenueRecord array
@@ -119,7 +131,7 @@ export default function RevenuePage() {
           month,
           revenue: val.revenue,
           orders: val.orders,
-          margin: 0.43,
+          grossProfit: val.grossProfit,
         }));
 
         // Sort by Month Index
@@ -140,6 +152,7 @@ export default function RevenuePage() {
         totalRevenue: 0,
         totalDiscount: 0,
         netRevenue: 0,
+        grossProfit: 0,
       });
 
       setRevenueData([]);
@@ -197,22 +210,36 @@ export default function RevenuePage() {
 
           <div className="min-w-45">
             <span className="text-xs font-semibold text-slate-500">Từ ngày</span>
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand"
-            />
+            <div className="relative mt-1.5">
+              <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                <Calendar className="h-4 w-4" />
+              </div>
+              <input
+                type="date"
+                value={fromDate}
+                onClick={(e) => e.currentTarget.showPicker && e.currentTarget.showPicker()}
+                onKeyDown={(e) => e.preventDefault()} // Ngăn nhập tay
+                onChange={(e) => setFromDate(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 pl-10 pr-3 py-2 text-sm outline-none focus:border-brand cursor-pointer"
+              />
+            </div>
           </div>
 
           <div className="min-w-45">
             <span className="text-xs font-semibold text-slate-500">Đến ngày</span>
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand"
-            />
+            <div className="relative mt-1.5">
+              <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                <Calendar className="h-4 w-4" />
+              </div>
+              <input
+                type="date"
+                value={toDate}
+                onClick={(e) => e.currentTarget.showPicker && e.currentTarget.showPicker()}
+                onKeyDown={(e) => e.preventDefault()} // Ngăn nhập tay
+                onChange={(e) => setToDate(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 pl-10 pr-3 py-2 text-sm outline-none focus:border-brand cursor-pointer"
+              />
+            </div>
           </div>
 
           <button
@@ -271,7 +298,7 @@ export default function RevenuePage() {
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 bg-slate-50/50">
               <div>
                 <p className="text-sm font-semibold text-slate-700">Bảng chi tiết hiệu suất tháng</p>
-                <p className="text-xs text-slate-500">Số liệu bán hàng, số hóa đơn thành công và ước lượng lợi nhuận gộp</p>
+                <p className="text-xs text-slate-500">Số liệu bán hàng, số hóa đơn thành công và lợi nhuận gộp</p>
               </div>
             </div>
             <div className="overflow-x-auto">
@@ -281,7 +308,7 @@ export default function RevenuePage() {
                     <th className="px-5 py-3">Tháng thống kê</th>
                     <th className="px-5 py-3 text-right">Doanh thu ròng</th>
                     <th className="px-5 py-3 text-center">Hóa đơn xuất</th>
-                    <th className="px-5 py-3 text-right">Ước tính lợi nhuận gộp (43%)</th>
+                    <th className="px-5 py-3 text-right">Lợi nhuận gộp thực tế</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -295,7 +322,7 @@ export default function RevenuePage() {
                         </span>
                       </td>
                       <td className="px-5 py-4 text-right font-bold text-emerald-600">
-                        {formatCurrency(item.revenue * 0.43)}
+                        {formatCurrency(item.grossProfit)}
                       </td>
                     </tr>
                   ))}

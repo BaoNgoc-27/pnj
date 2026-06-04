@@ -57,4 +57,25 @@ public class UserController {
         userService.delete(id);
         return ResponseEntity.ok(ApiResponse.ok("User deleted", null));
     }
+
+    // --- Profile endpoints ---
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserResponse>> getMyProfile(java.security.Principal principal) {
+        return ResponseEntity.ok(ApiResponse.ok("Profile details", userService.getProfile(principal.getName())));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<ApiResponse<UserResponse>> updateMyProfile(
+            java.security.Principal principal,
+            @Valid @RequestBody com.example.pnj.dto.request.UserProfileRequest req) {
+        return ResponseEntity.ok(ApiResponse.ok("Profile updated", userService.updateProfile(principal.getName(), req)));
+    }
+
+    @PutMapping("/me/password")
+    public ResponseEntity<ApiResponse<Void>> changeMyPassword(
+            java.security.Principal principal,
+            @Valid @RequestBody com.example.pnj.dto.request.ChangePasswordRequest req) {
+        userService.changePassword(principal.getName(), req);
+        return ResponseEntity.ok(ApiResponse.ok("Password changed successfully", null));
+    }
 }

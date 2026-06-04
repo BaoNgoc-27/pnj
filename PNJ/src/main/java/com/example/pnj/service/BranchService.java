@@ -43,9 +43,7 @@ public class BranchService {
     public BranchResponse create(BranchRequest request) {
         String code = request.getBranchCode();
         if (code == null || code.trim().isEmpty()) {
-            // Tự động sinh mã nhánh nếu để trống: CN001, CN002...
-            long count = branchRepository.count();
-            code = String.format("CN%03d", count + 1);
+            code = generateBranchCode();
         } else {
             if (branchRepository.existsByBranchCode(code)) {
                 throw new DuplicateResourceException("Branch code already exists: " + code);
@@ -93,7 +91,7 @@ public class BranchService {
         branchRepository.save(branch);
     }
 
-    private String generateBranchCode() {
+    public String generateBranchCode() {
         return branchRepository.findTopByOrderByBranchCodeDesc()
                 .map(Branch::getBranchCode)
                 .filter(c -> c.startsWith("CN"))

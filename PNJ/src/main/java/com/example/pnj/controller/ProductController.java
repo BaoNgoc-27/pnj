@@ -28,6 +28,11 @@ public class ProductController {
     private final ProductService productService;
     private final ProductImageService productImageService;
 
+    @GetMapping("/next-code")
+    public ResponseEntity<ApiResponse<String>> getNextCode() {
+        return ResponseEntity.ok(ApiResponse.ok("Next product code", productService.generateProductCode()));
+    }
+
     @GetMapping
     public ResponseEntity<ApiResponse<Page<ProductResponse>>> getAll(
             @PageableDefault(size = 10) Pageable pageable

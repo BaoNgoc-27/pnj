@@ -11,6 +11,7 @@ export default [
 	route("invoices", "routes/invoices.tsx"),
 	route("revenue", "routes/revenue.tsx"),
 	route("users", "routes/users.tsx"),
+	route("profile", "routes/profile.tsx"),
 	route("auth/login", "routes/auth.login.tsx"),
 	route("auth/register", "routes/auth.register.tsx"),
 ] satisfies RouteConfig;

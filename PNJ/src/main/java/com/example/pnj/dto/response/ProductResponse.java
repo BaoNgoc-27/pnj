@@ -3,7 +3,6 @@ package com.example.pnj.dto.response;
 import com.example.pnj.model.enums.ProductStatus;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
