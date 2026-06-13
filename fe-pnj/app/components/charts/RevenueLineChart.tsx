@@ -41,6 +41,12 @@ export default function RevenueLineChart({ data }: RevenueLineChartProps) {
   }
 
   const points = buildPoints(data);
+  const firstRevenue = data[0]?.revenue || 0;
+  const lastRevenue = data[data.length - 1]?.revenue || 0;
+  const growth =
+    data.length > 1 && firstRevenue > 0
+      ? ((lastRevenue - firstRevenue) / firstRevenue) * 100
+      : null;
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -48,9 +54,18 @@ export default function RevenueLineChart({ data }: RevenueLineChartProps) {
         <div>
           <p className="text-sm font-semibold text-slate-700">Doanh thu 6 tháng</p>
         </div>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-          +9.2%
-        </span>
+        {growth !== null && (
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              growth >= 0
+                ? "bg-emerald-50 text-emerald-700"
+                : "bg-rose-50 text-rose-700"
+            }`}
+          >
+            {growth >= 0 ? "+" : ""}
+            {growth.toFixed(1)}%
+          </span>
+        )}
       </div>
       <svg viewBox="0 0 300 140" className="mt-4 h-40 w-full">
         {points ? (

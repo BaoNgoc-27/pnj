@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
+import { getCurrentUser } from "~/lib/auth";
+import { getDefaultPathForRole } from "~/lib/permissions";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -7,8 +9,9 @@ export default function Home() {
   useEffect(() => {
     // Với SPA mode (ssr: false), window luôn tồn tại, không có hydration issue
     const token = window.localStorage.getItem("pnj_token");
-    if (token) {
-      navigate("/dashboard", { replace: true });
+    const user = getCurrentUser();
+    if (token && user) {
+      navigate(getDefaultPathForRole(user.role), { replace: true });
     } else {
       navigate("/auth/login", { replace: true });
     }

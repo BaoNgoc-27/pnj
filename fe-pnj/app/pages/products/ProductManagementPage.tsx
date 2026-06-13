@@ -6,6 +6,7 @@ import { apiFetch } from "~/lib/api";
 import { formatCurrency, formatDate } from "~/lib/format";
 import StatCard from "~/components/ui/StatCard";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
+import AccessDenied from "~/components/auth/AccessDenied";
 import { toast } from "react-hot-toast";
 import type { Product, ProductStatus } from "~/types/product";
 
@@ -120,8 +121,8 @@ export default function ProductManagementPage() {
   };
 
   useEffect(() => {
-    loadData();
-  }, [currentPage]);
+    if (user && isEditable) loadData();
+  }, [user, isEditable, currentPage]);
 
   if (!authChecked || !user) {
     return (
@@ -129,6 +130,10 @@ export default function ProductManagementPage() {
         Đang tải...
       </div>
     );
+  }
+
+  if (!isEditable) {
+    return <AccessDenied user={user} />;
   }
 
   const openCreateModal = async () => {

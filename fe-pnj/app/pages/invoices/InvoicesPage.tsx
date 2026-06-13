@@ -22,6 +22,7 @@ export default function InvoicesPage() {
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [products, setProducts] = useState<ProductOpt[]>([]);
+  const [allProducts, setAllProducts] = useState<ProductOpt[]>([]);
   const [branches, setBranches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export default function InvoicesPage() {
   }[]>([]);
 
   const [submitting, setSubmitting] = useState(false);
+  const [loadingBranchProducts, setLoadingBranchProducts] = useState(false);
   const [pdfLoading, setPdfLoading] = useState<string | null>(null);
 
   // Cancel invoice confirm
@@ -78,7 +80,7 @@ export default function InvoicesPage() {
         setCancelledCount(list.filter(i => i.status === "CANCELLED").length);
       }
 
-      // Fetch products to populate register dropdown
+      // Fetch all products once so branch inventory can reuse product prices.
       const prodRes = await apiFetch("/products/list");
       if (prodRes && prodRes.data) {
         const flattenedVariants: ProductOpt[] = [];
@@ -95,7 +97,7 @@ export default function InvoicesPage() {
             });
           }
         });
-        setProducts(flattenedVariants);
+        setAllProducts(flattenedVariants);
       }
 
       const branchRes = await apiFetch("/branches/list");
@@ -114,6 +116,48 @@ export default function InvoicesPage() {
     }
   };
 
+  const loadProductsForBranch = async (
+    branchId: string,
+    productSource = allProducts,
+  ) => {
+    if (!branchId) {
+      setProducts([]);
+      setSelectedItems([]);
+      return;
+    }
+
+    setLoadingBranchProducts(true);
+    try {
+      const invRes = await apiFetch(`/inventories/branch/${branchId}`);
+      const availableProducts: ProductOpt[] = (invRes?.data || [])
+        .filter((inv: any) => Number(inv.quantity) > 0)
+        .map((inv: any) => {
+          const productInfo = productSource.find((p) => p.id === inv.productId);
+          return {
+            id: inv.productId,
+            productCode: inv.productCode,
+            productName: inv.productName,
+            sellingPrice: productInfo?.sellingPrice || 0,
+            totalStock: inv.quantity,
+          };
+        });
+
+      setProducts(availableProducts);
+      setSelectedItems(
+        availableProducts.length > 0
+          ? [{ productId: availableProducts[0].id, quantity: 1, discountAmount: 0 }]
+          : [],
+      );
+    } catch (err: any) {
+      console.error(err);
+      setProducts([]);
+      setSelectedItems([]);
+      alert(err.message || "Không thể tải tồn kho của chi nhánh đã chọn");
+    } finally {
+      setLoadingBranchProducts(false);
+    }
+  };
+
   useEffect(() => {
     loadInvoices();
   }, [currentPage]);
@@ -126,18 +170,20 @@ export default function InvoicesPage() {
     );
   }
 
-  const openRegisterModal = () => {
+  const openRegisterModal = async () => {
     setCustomerName("");
     setCustomerPhone("");
     setDiscountAmount(0);
     setPaymentMethod("CASH");
-    if (!user.branchId && branches.length > 0) {
-      setSelectedBranchId(branches[0].id);
-    } else {
-      setSelectedBranchId(user.branchId || "");
-    }
-    setSelectedItems([{ productId: products.length > 0 ? products[0].id : "", quantity: 1, discountAmount: 0 }]);
+    const branchId = !user.branchId && branches.length > 0 ? branches[0].id : user.branchId || "";
+    setSelectedBranchId(branchId);
+    await loadProductsForBranch(branchId);
     setCreateModalOpen(true);
+  };
+
+  const handleBranchChange = async (branchId: string) => {
+    setSelectedBranchId(branchId);
+    await loadProductsForBranch(branchId);
   };
 
   const addItemRow = () => {
@@ -162,6 +208,14 @@ export default function InvoicesPage() {
     }
     if (!selectedBranchId) {
       alert("Vui lòng chọn chi nhánh xuất hóa đơn");
+      return;
+    }
+    const invalidItem = selectedItems.find((item) => {
+      const product = products.find((p) => p.id === item.productId);
+      return !product || item.quantity < 1 || item.quantity > product.totalStock;
+    });
+    if (invalidItem) {
+      alert("Vui lòng chọn sản phẩm còn đủ tồn kho tại chi nhánh xuất đơn");
       return;
     }
 
@@ -430,22 +484,20 @@ export default function InvoicesPage() {
                 </div>
               </div>
 
-              {!user.branchId && (
-                <div className="grid gap-3 sm:grid-cols-2 mt-2">
-                  <div>
-                    <label className="text-xs font-semibold text-slate-500">Chi nhánh xuất đơn *</label>
-                    <select
-                      value={selectedBranchId}
-                      onChange={(e) => setSelectedBranchId(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand"
-                    >
-                      {branches.map((b: any) => (
-                        <option key={b.id} value={b.id}>{b.branchName}</option>
-                      ))}
-                    </select>
-                  </div>
+              <div className="grid gap-3 sm:grid-cols-2 mt-2">
+                <div>
+                  <label className="text-xs font-semibold text-slate-500">Chi nhánh xuất đơn *</label>
+                  <select
+                    value={selectedBranchId}
+                    onChange={(e) => handleBranchChange(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand"
+                  >
+                    {branches.map((b: any) => (
+                      <option key={b.id} value={b.id}>{b.branchName}</option>
+                    ))}
+                  </select>
                 </div>
-              )}
+              </div>
 
               {/* Items Section */}
               <div className="border-t border-slate-100 pt-3">
@@ -454,11 +506,24 @@ export default function InvoicesPage() {
                   <button
                     type="button"
                     onClick={addItemRow}
-                    className="text-xs font-bold text-brand hover:text-brand/80 flex items-center gap-1"
+                    disabled={products.length === 0 || loadingBranchProducts}
+                    className="text-xs font-bold text-brand hover:text-brand/80 flex items-center gap-1 disabled:text-slate-400"
                   >
                     + Thêm dòng sản phẩm
                   </button>
                 </div>
+
+                {loadingBranchProducts && (
+                  <div className="rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-500">
+                    Đang tải danh sách sản phẩm còn tồn tại chi nhánh...
+                  </div>
+                )}
+
+                {!loadingBranchProducts && products.length === 0 && (
+                  <div className="rounded-xl bg-amber-50 p-3 text-xs font-semibold text-amber-700 border border-amber-200">
+                    Chi nhánh này chưa có sản phẩm còn tồn kho để lập hóa đơn.
+                  </div>
+                )}
 
                 <div className="space-y-2 max-h-50 overflow-y-auto pr-1">
                   {selectedItems.map((item, idx) => {
@@ -477,7 +542,7 @@ export default function InvoicesPage() {
                             <option value="">-- Chọn sản phẩm trang sức --</option>
                             {products.map(p => (
                               <option key={p.id} value={p.id}>
-                                {p.productName} ({p.productCode}) - {formatCurrency(p.sellingPrice)}
+                                {p.productName} ({p.productCode}) - {formatCurrency(p.sellingPrice)} - Tồn {p.totalStock}
                               </option>
                             ))}
                           </select>
@@ -575,7 +640,7 @@ export default function InvoicesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || loadingBranchProducts || products.length === 0}
                   className="rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand/80 transition disabled:bg-slate-400"
                 >
                   {submitting ? "Đang tạo hóa đơn..." : "Xuất hóa đơn"}

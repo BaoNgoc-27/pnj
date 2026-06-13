@@ -4,6 +4,7 @@ import { useAuth } from "~/lib/useAuth";
 import { canManageCatalog } from "~/lib/permissions";
 import { apiFetch } from "~/lib/api";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
+import AccessDenied from "~/components/auth/AccessDenied";
 import { toast } from "react-hot-toast";
 import type { Category } from "~/types/category";
 
@@ -62,8 +63,8 @@ export default function CategoriesPage() {
   };
 
   useEffect(() => {
-    loadCategories();
-  }, []);
+    if (user && isEditable) loadCategories();
+  }, [user, isEditable]);
 
   if (!authChecked || !user) {
     return (
@@ -71,6 +72,10 @@ export default function CategoriesPage() {
         Đang tải...
       </div>
     );
+  }
+
+  if (!isEditable) {
+    return <AccessDenied user={user} />;
   }
 
   const openCreateModal = async () => {

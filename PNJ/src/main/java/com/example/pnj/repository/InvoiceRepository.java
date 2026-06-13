@@ -71,4 +71,21 @@ public interface InvoiceRepository extends JpaRepository<Invoice, String>,
                    @Param("from") LocalDateTime from,
                    @Param("to") LocalDateTime to,
                    @Param("status") InvoiceStatus status);
+
+    @Query("""
+            SELECT YEAR(i.createdAt), MONTH(i.createdAt),
+                   COALESCE(SUM(i.finalAmount), 0),
+                   COUNT(i),
+                   COALESCE(SUM(i.discountAmount), 0)
+            FROM Invoice i
+            WHERE i.status = :status
+              AND (:branchId IS NULL OR i.branch.id = :branchId)
+              AND i.createdAt BETWEEN :from AND :to
+            GROUP BY YEAR(i.createdAt), MONTH(i.createdAt)
+            ORDER BY YEAR(i.createdAt), MONTH(i.createdAt)
+            """)
+    List<Object[]> monthlyRevenue(@Param("branchId") String branchId,
+                                  @Param("from") LocalDateTime from,
+                                  @Param("to") LocalDateTime to,
+                                  @Param("status") InvoiceStatus status);
 }

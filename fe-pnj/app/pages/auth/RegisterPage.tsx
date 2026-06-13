@@ -32,8 +32,8 @@ export default function RegisterPage() {
     async function loadBranches() {
       setFetchingBranches(true);
       try {
-        const res = await apiFetch("/branches");
-        if (res && res.data) {
+        const res = await apiFetch("/branches/list");
+        if (res && Array.isArray(res.data)) {
           setBranches(res.data);
           if (res.data.length > 0) {
             setBranchId(res.data[0].id);
@@ -55,6 +55,10 @@ export default function RegisterPage() {
     event.preventDefault();
     if (!username || !fullName || !password) {
       setError("Vui lòng điền đầy đủ các thông tin bắt buộc (*)");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Mật khẩu phải có ít nhất 6 ký tự");
       return;
     }
 
@@ -143,6 +147,7 @@ export default function RegisterPage() {
               <input
                 type={showPassword ? "text" : "password"}
                 required
+                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"

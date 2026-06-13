@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import AppShell from "~/components/layout/AppShell";
 import RevenueLineChart from "~/components/charts/RevenueLineChart";
 import { useAuth } from "~/lib/useAuth";
+import { canAccessReports } from "~/lib/permissions";
 import { formatCurrency } from "~/lib/format";
 import StatCard from "~/components/ui/StatCard";
+import AccessDenied from "~/components/auth/AccessDenied";
 import { Calendar } from "lucide-react";
 import { apiFetch } from "~/lib/api";
 import type { RevenueRecord } from "~/types/revenue";
@@ -16,6 +18,8 @@ type BranchOpt = {
 
 export default function RevenuePage() {
   const { user, authChecked } = useAuth();
+  const canViewReports = user ? canAccessReports(user.role) : false;
+  const scopedBranchId = user?.role === "PRODUCT_MANAGER" ? user.branchId || "" : "";
   
   const [branches, setBranches] = useState<BranchOpt[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,8 +63,9 @@ export default function RevenuePage() {
     try {
       // 1. Build Query Parameters
       const params = new URLSearchParams();
-      if (selectedBranch !== "ALL") {
-        params.append("branchId", selectedBranch);
+      const effectiveBranchId = scopedBranchId || (selectedBranch !== "ALL" ? selectedBranch : "");
+      if (effectiveBranchId) {
+        params.append("branchId", effectiveBranchId);
       }
       if (fromDate) {
         params.append("from", fromDate);
@@ -84,63 +89,19 @@ export default function RevenuePage() {
         });
       }
 
-      // 3. Fetch Invoices and calculate monthly distribution
-      const invoicesRes = await apiFetch("/invoices");
-      if (invoicesRes && invoicesRes.data) {
-        const list = (invoicesRes.data.content || []) as any[];
-        
-        // Filter by branch locally if selected
-        const filteredList = list.filter((inv) => {
-          const matchesBranch = selectedBranch === "ALL" || inv.branchId === selectedBranch;
-          
-          let matchesDate = true;
-          if (fromDate) {
-            matchesDate = matchesDate && new Date(inv.createdAt) >= new Date(fromDate);
-          }
-          if (toDate) {
-            matchesDate = matchesDate && new Date(inv.createdAt) <= new Date(toDate + "T23:59:59");
-          }
-          
-          return matchesBranch && matchesDate && inv.status === "PAID";
-        });
-
-        // Group into months for charts
-        const monthlyMap: Record<string, { revenue: number; orders: number; grossProfit: number }> = {};
-        
-        filteredList.forEach((inv) => {
-          const date = new Date(inv.createdAt);
-          const key = `Tháng ${date.getMonth() + 1}`;
-          if (!monthlyMap[key]) {
-            monthlyMap[key] = { revenue: 0, orders: 0, grossProfit: 0 };
-          }
-          const rev = inv.finalAmount || inv.totalAmount || 0;
-          monthlyMap[key].revenue += rev;
-          monthlyMap[key].orders += 1;
-
-          let importCost = 0;
-          if (inv.items && Array.isArray(inv.items)) {
-            inv.items.forEach((item: any) => {
-              importCost += (item.importPrice || 0) * (item.quantity || 0);
-            });
-          }
-          monthlyMap[key].grossProfit += (rev - importCost);
-        });
-
-        // Convert to RevenueRecord array
-        const formatted: RevenueRecord[] = Object.entries(monthlyMap).map(([month, val]) => ({
-          month,
-          revenue: val.revenue,
-          orders: val.orders,
-          grossProfit: val.grossProfit,
+      const monthlyParams = new URLSearchParams(params);
+      if (!fromDate && !toDate) {
+        monthlyParams.set("months", "6");
+      }
+      const monthlyQueryString = monthlyParams.toString() ? `?${monthlyParams.toString()}` : "";
+      const monthlyRes = await apiFetch(`/statistics/monthly${monthlyQueryString}`);
+      if (monthlyRes && monthlyRes.data) {
+        const formatted: RevenueRecord[] = monthlyRes.data.map((item: any) => ({
+          month: item.month,
+          revenue: Number(item.revenue || 0),
+          orders: Number(item.orders || 0),
+          grossProfit: Number(item.grossProfit || 0),
         }));
-
-        // Sort by Month Index
-        formatted.sort((a, b) => {
-          const numA = parseInt(a.month.replace("Tháng ", ""));
-          const numB = parseInt(b.month.replace("Tháng ", ""));
-          return numA - numB;
-        });
-
         setRevenueData(formatted);
       }
     } catch (err: any) {
@@ -162,12 +123,12 @@ export default function RevenuePage() {
   };
 
   useEffect(() => {
-    loadFilterOptions();
-  }, []);
+    if (user && canViewReports) loadFilterOptions();
+  }, [user, canViewReports]);
 
   useEffect(() => {
-    loadRevenueStats();
-  }, [selectedBranch, fromDate, toDate]);
+    if (user && canViewReports) loadRevenueStats();
+  }, [user, canViewReports, selectedBranch, fromDate, toDate, scopedBranchId]);
 
   if (!authChecked || !user) {
     return (
@@ -175,6 +136,10 @@ export default function RevenuePage() {
         Đang tải...
       </div>
     );
+  }
+
+  if (!canViewReports) {
+    return <AccessDenied user={user} />;
   }
 
   return (
@@ -195,11 +160,12 @@ export default function RevenuePage() {
           <div className="min-w-45 flex-1">
             <span className="text-xs font-semibold text-slate-500">Xem theo chi nhánh</span>
             <select
-              value={selectedBranch}
+              value={scopedBranchId || selectedBranch}
               onChange={(e) => setSelectedBranch(e.target.value)}
+              disabled={!!scopedBranchId}
               className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand"
             >
-              <option value="ALL">Tất cả chi nhánh hệ thống</option>
+              {!scopedBranchId && <option value="ALL">Tất cả chi nhánh hệ thống</option>}
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.branchName} ({b.branchCode})
@@ -244,7 +210,7 @@ export default function RevenuePage() {
 
           <button
             onClick={() => {
-              setSelectedBranch("ALL");
+              setSelectedBranch(scopedBranchId || "ALL");
               setFromDate("");
               setToDate("");
             }}

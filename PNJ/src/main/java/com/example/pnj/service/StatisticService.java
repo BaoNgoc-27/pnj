@@ -10,8 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,18 +49,17 @@ public class StatisticService {
 
         Long totalInvoices = invoiceRepository.countPaid(filter.getBranchId(), from, to, InvoiceStatus.PAID);
 
-        // Tổng sản phẩm bán = sum quảng cáo của toàn bộ top-selling (PAID)
-        List<Object[]> topSelling = invoiceItemRepository.findTopSellingProducts(InvoiceStatus.PAID);
-        long totalProductsSold = topSelling.stream()
-                .mapToLong(r -> ((Number) r[2]).longValue())
-                .sum();
+        Long totalProductsSold = invoiceItemRepository.sumQuantitySold(
+                filter.getBranchId(), from, to, InvoiceStatus.PAID);
 
-        BigDecimal totalImportCost = invoiceItemRepository.sumImportCost(filter.getBranchId(), from, to, InvoiceStatus.PAID);
-        BigDecimal grossProfit = netRev.subtract(totalImportCost != null ? totalImportCost : BigDecimal.ZERO);
+        BigDecimal itemGrossProfit = invoiceItemRepository.sumItemGrossProfit(
+                filter.getBranchId(), from, to, InvoiceStatus.PAID);
+        BigDecimal grossProfit = (itemGrossProfit != null ? itemGrossProfit : BigDecimal.ZERO)
+                .subtract(totalDiscount != null ? totalDiscount : BigDecimal.ZERO);
 
         return BusinessStatisticDto.builder()
                 .totalInvoices(totalInvoices)
-                .totalProductsSold(totalProductsSold)
+                .totalProductsSold(totalProductsSold != null ? totalProductsSold : 0)
                 .totalRevenue(totalRevenue)
                 .totalDiscount(totalDiscount)
                 .netRevenue(netRev)
@@ -75,5 +77,61 @@ public class StatisticService {
             m.put("totalQuantity", r[2]);
             return m;
         }).toList();
+    }
+
+    public List<Map<String, Object>> getMonthlyRevenue(StatisticFilterRequest filter, int months) {
+        LocalDate toDate = filter.getTo() != null ? filter.getTo() : LocalDate.now();
+        LocalDate fromDate = filter.getFrom() != null
+                ? filter.getFrom()
+                : YearMonth.from(toDate).minusMonths(Math.max(months, 1) - 1).atDay(1);
+
+        LocalDateTime from = fromDate.atStartOfDay();
+        LocalDateTime to = toDate.atTime(LocalTime.MAX);
+
+        Map<String, Map<String, Object>> monthly = new LinkedHashMap<>();
+        YearMonth startMonth = YearMonth.from(fromDate);
+        YearMonth endMonth = YearMonth.from(toDate);
+        for (YearMonth cursor = startMonth; !cursor.isAfter(endMonth); cursor = cursor.plusMonths(1)) {
+            String key = monthKey(cursor.getYear(), cursor.getMonthValue());
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("year", cursor.getYear());
+            row.put("monthNumber", cursor.getMonthValue());
+            row.put("month", "T" + cursor.getMonthValue() + "/" + cursor.getYear());
+            row.put("revenue", BigDecimal.ZERO);
+            row.put("orders", 0L);
+            row.put("grossProfit", BigDecimal.ZERO);
+            monthly.put(key, row);
+        }
+
+        List<Object[]> revenueRows = invoiceRepository.monthlyRevenue(
+                filter.getBranchId(), from, to, InvoiceStatus.PAID);
+        for (Object[] row : revenueRows) {
+            String key = monthKey(((Number) row[0]).intValue(), ((Number) row[1]).intValue());
+            Map<String, Object> target = monthly.get(key);
+            if (target != null) {
+                target.put("revenue", row[2]);
+                target.put("orders", row[3]);
+                target.put("invoiceDiscount", row[4]);
+            }
+        }
+
+        List<Object[]> grossRows = invoiceItemRepository.monthlyItemGrossProfit(
+                filter.getBranchId(), from, to, InvoiceStatus.PAID);
+        for (Object[] row : grossRows) {
+            String key = monthKey(((Number) row[0]).intValue(), ((Number) row[1]).intValue());
+            Map<String, Object> target = monthly.get(key);
+            if (target != null) {
+                BigDecimal itemGrossProfit = (BigDecimal) row[2];
+                BigDecimal invoiceDiscount = (BigDecimal) target.getOrDefault("invoiceDiscount", BigDecimal.ZERO);
+                target.put("grossProfit", itemGrossProfit.subtract(invoiceDiscount));
+                target.remove("invoiceDiscount");
+            }
+        }
+
+        return new ArrayList<>(monthly.values());
+    }
+
+    private String monthKey(int year, int month) {
+        return year + "-" + month;
     }
 }

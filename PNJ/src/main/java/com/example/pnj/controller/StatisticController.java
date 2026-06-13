@@ -45,4 +45,21 @@ public class StatisticController {
             @RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(ApiResponse.ok(statisticService.getTopSellingProducts(limit)));
     }
+
+    /**
+     * GET /api/statistics/monthly?branchId=&from=yyyy-MM-dd&to=yyyy-MM-dd&months=6
+     */
+    @GetMapping("/monthly")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getMonthlyRevenue(
+            @RequestParam(required = false) String branchId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "6") int months) {
+        StatisticFilterRequest filter = StatisticFilterRequest.builder()
+                .branchId(branchId)
+                .from(from)
+                .to(to)
+                .build();
+        return ResponseEntity.ok(ApiResponse.ok(statisticService.getMonthlyRevenue(filter, months)));
+    }
 }

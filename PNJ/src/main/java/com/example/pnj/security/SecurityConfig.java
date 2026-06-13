@@ -39,7 +39,7 @@ public class SecurityConfig {
         http
             .cors(cors -> cors.configurationSource(request -> {
                 org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
-                config.setAllowedOrigins(java.util.List.of("http://localhost:5173", "http://localhost:3000", "http://localhost:8080"));
+                config.setAllowedOrigins(java.util.List.of("http://localhost:5173", "http://localhost:5174", "http://localhost:3000", "http://localhost:8080"));
                 config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                 config.setAllowedHeaders(java.util.List.of("*"));
                 config.setAllowCredentials(true);
@@ -73,6 +73,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/branches/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/branches/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/branches/**").hasRole("ADMIN")
+                // Hồ sơ cá nhân: mọi user đã đăng nhập được xem/cập nhật chính mình
+                .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/users/me", "/api/users/me/password").authenticated()
                 // Người dùng: ADMIN quản lý
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
                 // Còn lại phải auth

@@ -4,6 +4,7 @@ import { apiFetch } from "~/lib/api";
 import { useAuth } from "~/lib/useAuth";
 import { canManageUsers, ROLE_LABELS } from "~/lib/permissions";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
+import AccessDenied from "~/components/auth/AccessDenied";
 import type { User, UserRole, UserStatus } from "~/types/user";
 
 type Branch = { id: string; branchName: string };
@@ -85,8 +86,8 @@ export default function UsersPage() {
   };
 
   useEffect(() => {
-    if (user) loadData();
-  }, [user, currentPage]);
+    if (user && isAdmin) loadData();
+  }, [user, isAdmin, currentPage]);
 
   if (!authChecked || !user) {
     return (
@@ -94,6 +95,10 @@ export default function UsersPage() {
         Đang tải...
       </div>
     );
+  }
+
+  if (!isAdmin) {
+    return <AccessDenied user={user} />;
   }
 
   const openCreateModal = () => {

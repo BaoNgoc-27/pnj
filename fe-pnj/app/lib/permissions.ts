@@ -17,7 +17,13 @@ export const canManageCatalog = (role: Role) =>
 export const canManageInventory = (role: Role) =>
   role === "ADMIN" || role === "PRODUCT_MANAGER";
 
+export const canAccessInventory = (role: Role) =>
+  role === "ADMIN" || role === "PRODUCT_MANAGER" || role === "SALE_STAFF";
+
 export const canAccessReports = (role: Role) =>
+  role === "ADMIN" || role === "PRODUCT_MANAGER";
+
+export const canAccessDashboard = (role: Role) =>
   role === "ADMIN" || role === "PRODUCT_MANAGER";
 
 export const canManageUsers = (role: Role) => role === "ADMIN";
@@ -29,3 +35,6 @@ export const canCreateInvoice = (role: Role) =>
 
 export const canAccessInvoices = (role: Role) =>
   role === "ADMIN" || role === "PRODUCT_MANAGER" || role === "SALE_STAFF";
+
+export const getDefaultPathForRole = (role: Role) =>
+  canAccessDashboard(role) ? "/dashboard" : "/invoices";

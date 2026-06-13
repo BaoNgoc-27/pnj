@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import AppShell from "~/components/layout/AppShell";
 import { useAuth } from "~/lib/useAuth";
 import { apiFetch } from "~/lib/api";
+import { canManageBranches } from "~/lib/permissions";
+import AccessDenied from "~/components/auth/AccessDenied";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
 import MapLocationPicker from "~/components/ui/MapLocationPicker";
 
@@ -9,7 +11,7 @@ import type { Branch } from "~/types/branch";
 
 export default function BranchesPage() {
   const { user, authChecked } = useAuth();
-  const isAdmin = user ? user.role === "ADMIN" : false;
+  const isAdmin = user ? canManageBranches(user.role) : false;
 
   const [branches, setBranches] = useState<Branch[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,8 +67,8 @@ export default function BranchesPage() {
   };
 
   useEffect(() => {
-    loadBranches();
-  }, [currentPage]);
+    if (user && isAdmin) loadBranches();
+  }, [user, isAdmin, currentPage]);
 
   if (!authChecked || !user) {
     return (
@@ -74,6 +76,10 @@ export default function BranchesPage() {
         Đang tải...
       </div>
     );
+  }
+
+  if (!isAdmin) {
+    return <AccessDenied user={user} />;
   }
 
   const openCreateModal = async () => {

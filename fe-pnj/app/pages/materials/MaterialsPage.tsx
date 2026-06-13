@@ -4,6 +4,7 @@ import { useAuth } from "~/lib/useAuth";
 import { canManageCatalog } from "~/lib/permissions";
 import { apiFetch } from "~/lib/api";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
+import AccessDenied from "~/components/auth/AccessDenied";
 import { toast } from "react-hot-toast";
 import type { Material } from "~/types/material";
 
@@ -74,8 +75,8 @@ export default function MaterialsPage() {
   };
 
   useEffect(() => {
-    loadData();
-  }, [currentPage, filterType]);
+    if (user && isEditable) loadData();
+  }, [user, isEditable, currentPage, filterType]);
 
   if (!authChecked || !user) {
     return (
@@ -83,6 +84,10 @@ export default function MaterialsPage() {
         Đang tải...
       </div>
     );
+  }
+
+  if (!isEditable) {
+    return <AccessDenied user={user} />;
   }
 
   const openCreateModal = async () => {

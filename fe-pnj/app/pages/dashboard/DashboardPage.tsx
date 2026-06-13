@@ -5,6 +5,8 @@ import StatCard from "~/components/ui/StatCard";
 import { formatCurrency } from "~/lib/format";
 import { useAuth } from "~/lib/useAuth";
 import { apiFetch } from "~/lib/api";
+import { canAccessDashboard } from "~/lib/permissions";
+import AccessDenied from "~/components/auth/AccessDenied";
 import type { Product } from "~/types/product";
 import type { Branch } from "~/types/branch";
 import type { RevenueRecord } from "~/types/revenue";
@@ -24,6 +26,7 @@ type TopSellingResponse = {
 
 export default function DashboardPage() {
   const { user, authChecked } = useAuth();
+  const canViewDashboard = user ? canAccessDashboard(user.role) : false;
 
   const [stats, setStats] = useState<SummaryStat>({
     totalInvoices: 0,
@@ -41,7 +44,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !canViewDashboard) {
       return;
     }
     const safeUser = user;
@@ -83,41 +86,15 @@ export default function DashboardPage() {
           setBranches(branchesRes.data);
         }
 
-        // 5. Fetch Invoices & Group by Month for Chart
-        const invoicesRes = await apiFetch("/invoices");
-        if (invoicesRes && invoicesRes.data) {
-          const invoicesList = (invoicesRes.data.content || []) as any[];
-          
-          // Group by Month
-          const monthlyData: Record<string, { revenue: number; orders: number }> = {};
-          
-          invoicesList.forEach((inv) => {
-            if (inv.status === "PAID") {
-              const date = new Date(inv.createdAt);
-              const key = `Tháng ${date.getMonth() + 1}`;
-              if (!monthlyData[key]) {
-                monthlyData[key] = { revenue: 0, orders: 0 };
-              }
-              monthlyData[key].revenue += inv.finalAmount || inv.totalAmount || 0;
-              monthlyData[key].orders += 1;
-            }
-          });
-
-          // Sort months chronologically if possible, or just build list
-          const formattedRevenue: RevenueRecord[] = Object.entries(monthlyData).map(([month, val]) => ({
-            month,
-            revenue: val.revenue,
-            orders: val.orders,
-            margin: 0.43, // Seeded general margin ratio
+        // 5. Fetch 6-month revenue chart from statistics API
+        const monthlyRes = await apiFetch(`/statistics/monthly${queryParams ? `${queryParams}&months=6` : "?months=6"}`);
+        if (monthlyRes && monthlyRes.data) {
+          const formattedRevenue: RevenueRecord[] = monthlyRes.data.map((item: any) => ({
+            month: item.month,
+            revenue: Number(item.revenue || 0),
+            orders: Number(item.orders || 0),
+            grossProfit: Number(item.grossProfit || 0),
           }));
-
-          // Sort by month number
-          formattedRevenue.sort((a, b) => {
-            const numA = parseInt(a.month.replace("Tháng ", ""));
-            const numB = parseInt(b.month.replace("Tháng ", ""));
-            return numA - numB;
-          });
-
           setRevenueData(formattedRevenue);
         }
       } catch (err: any) {
@@ -141,7 +118,7 @@ export default function DashboardPage() {
     }
 
     loadDashboardData();
-  }, [user?.role, user?.branchId]);
+  }, [user?.role, user?.branchId, canViewDashboard]);
 
   // Chưa kiểm tra auth hoặc đang redirect
   if (!authChecked || !user) {
@@ -150,6 +127,10 @@ export default function DashboardPage() {
         Đang tải...
       </div>
     );
+  }
+
+  if (!canViewDashboard) {
+    return <AccessDenied user={user} />;
   }
 
   return (

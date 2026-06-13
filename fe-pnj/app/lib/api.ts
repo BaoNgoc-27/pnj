@@ -23,7 +23,12 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
     let errorMessage = "Đã xảy ra lỗi hệ thống";
     try {
       const errJson = JSON.parse(errorText);
-      errorMessage = errJson.message || errorMessage;
+      if (errJson.errors && typeof errJson.errors === "object") {
+        const validationMessages = Object.values(errJson.errors).filter(Boolean);
+        errorMessage = validationMessages.join(", ") || errJson.message || errorMessage;
+      } else {
+        errorMessage = errJson.message || errorMessage;
+      }
     } catch (_) {
       errorMessage = errorText || errorMessage;
     }

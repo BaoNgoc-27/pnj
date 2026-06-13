@@ -14,6 +14,8 @@ import {
   Warehouse,
 } from "lucide-react";
 import {
+  canAccessDashboard,
+  canAccessInventory,
   canAccessInvoices,
   canAccessReports,
   canManageBranches,
@@ -41,6 +43,7 @@ const buildNavItems = (role: User["role"]): NavItem[] => [
     label: "Dashboard",
     path: "/dashboard",
     icon: LayoutDashboard,
+    visible: canAccessDashboard(role),
   },
   {
     label: "Quản lý sản phẩm",
@@ -69,7 +72,7 @@ const buildNavItems = (role: User["role"]): NavItem[] => [
     label: "Kho hàng",
     path: "/inventory",
     icon: Warehouse,
-    visible: canManageInventory(role),
+    visible: canAccessInventory(role),
   },
   {
     label: "Chi nhánh",

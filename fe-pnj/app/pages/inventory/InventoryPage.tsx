@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import AppShell from "~/components/layout/AppShell";
 import { useAuth } from "~/lib/useAuth";
-import { canManageInventory } from "~/lib/permissions";
+import { canAccessInventory, canManageInventory } from "~/lib/permissions";
 import { apiFetch } from "~/lib/api";
 import ConfirmDialog from "~/components/ui/ConfirmDialog";
+import AccessDenied from "~/components/auth/AccessDenied";
 import type { Inventory } from "~/types/inventory";
 
 type BranchOpt = { id: string; branchCode: string; branchName: string };
@@ -25,6 +26,7 @@ const INIT_FORM: FormState = {
 
 export default function InventoryPage() {
   const { user, authChecked } = useAuth();
+  const canViewInventory = user ? canAccessInventory(user.role) : false;
   const isEditable = user ? canManageInventory(user.role) : false;
 
   const [inventories, setInventories] = useState<Inventory[]>([]);
@@ -88,8 +90,8 @@ export default function InventoryPage() {
   };
 
   useEffect(() => {
-    loadData();
-  }, [currentPage]);
+    if (user && canViewInventory) loadData();
+  }, [user, canViewInventory, currentPage]);
 
   if (!authChecked || !user) {
     return (
@@ -97,6 +99,10 @@ export default function InventoryPage() {
         Đang tải...
       </div>
     );
+  }
+
+  if (!canViewInventory) {
+    return <AccessDenied user={user} />;
   }
 
   const openUpsertModal = (inv?: Inventory) => {

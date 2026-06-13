@@ -3,6 +3,8 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import AuthLayout from "~/components/layout/AuthLayout";
 import { apiFetch } from "~/lib/api";
+import { getDefaultPathForRole } from "~/lib/permissions";
+import type { Role } from "~/lib/permissions";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -55,7 +57,7 @@ export default function LoginPage() {
       if (refreshToken) {
         window.localStorage.setItem("pnj_refresh_token", refreshToken);
       }
-      navigate("/dashboard");
+      navigate(getDefaultPathForRole(user.role as Role));
     } catch (err: any) {
       console.error("[LoginPage] Lỗi đăng nhập:", err);
       setError(err.message || "Tên đăng nhập hoặc mật khẩu không chính xác");

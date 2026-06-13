@@ -23,9 +23,11 @@ public interface InvoiceItemRepository extends JpaRepository<InvoiceItem, String
 
     @Query("""
             SELECT COALESCE(SUM(
-                CASE WHEN ii.importPrice IS NULL OR ii.importPrice = 0 
-                THEN COALESCE(ii.productVariant.importPrice, 0)
-                ELSE ii.importPrice END * ii.quantity
+                ii.lineTotal - (
+                    CASE WHEN ii.importPrice IS NULL OR ii.importPrice = 0 
+                    THEN COALESCE(ii.productVariant.importPrice, 0)
+                    ELSE ii.importPrice END * ii.quantity
+                )
             ), 0)
             FROM InvoiceItem ii
             JOIN ii.invoice inv
@@ -33,10 +35,10 @@ public interface InvoiceItemRepository extends JpaRepository<InvoiceItem, String
               AND (:branchId IS NULL OR inv.branch.id = :branchId)
               AND inv.createdAt BETWEEN :from AND :to
             """)
-    java.math.BigDecimal sumImportCost(@Param("branchId") String branchId,
-                                       @Param("from") java.time.LocalDateTime from,
-                                       @Param("to") java.time.LocalDateTime to,
-                                       @Param("status") InvoiceStatus status);
+    java.math.BigDecimal sumItemGrossProfit(@Param("branchId") String branchId,
+                                            @Param("from") java.time.LocalDateTime from,
+                                            @Param("to") java.time.LocalDateTime to,
+                                            @Param("status") InvoiceStatus status);
 
     /** Top N sản phẩm bán chạy — giới hạn bằng Pageable phía service */
     @Query("""
@@ -48,4 +50,38 @@ public interface InvoiceItemRepository extends JpaRepository<InvoiceItem, String
             ORDER BY totalQty DESC
             """)
     List<Object[]> findTopSellingProducts(@Param("status") InvoiceStatus status);
+
+    @Query("""
+            SELECT COALESCE(SUM(ii.quantity), 0)
+            FROM InvoiceItem ii
+            JOIN ii.invoice inv
+            WHERE inv.status = :status
+              AND (:branchId IS NULL OR inv.branch.id = :branchId)
+              AND inv.createdAt BETWEEN :from AND :to
+            """)
+    Long sumQuantitySold(@Param("branchId") String branchId,
+                         @Param("from") java.time.LocalDateTime from,
+                         @Param("to") java.time.LocalDateTime to,
+                         @Param("status") InvoiceStatus status);
+
+    @Query("""
+            SELECT YEAR(inv.createdAt), MONTH(inv.createdAt),
+                   COALESCE(SUM(
+                       ii.lineTotal - (
+                           CASE WHEN ii.importPrice IS NULL OR ii.importPrice = 0
+                           THEN COALESCE(ii.productVariant.importPrice, 0)
+                           ELSE ii.importPrice END * ii.quantity
+                       )
+                   ), 0)
+            FROM InvoiceItem ii
+            JOIN ii.invoice inv
+            WHERE inv.status = :status
+              AND (:branchId IS NULL OR inv.branch.id = :branchId)
+              AND inv.createdAt BETWEEN :from AND :to
+            GROUP BY YEAR(inv.createdAt), MONTH(inv.createdAt)
+            """)
+    List<Object[]> monthlyItemGrossProfit(@Param("branchId") String branchId,
+                                          @Param("from") java.time.LocalDateTime from,
+                                          @Param("to") java.time.LocalDateTime to,
+                                          @Param("status") InvoiceStatus status);
 }
